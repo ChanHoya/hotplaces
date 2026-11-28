@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { list, put } from '@vercel/blob';
 import { BUILTIN_THEMES } from '@/store/useAppStore';
-import { ThemeTabEntry } from '@/types/place';
+import { ThemeCategory, ThemeTabEntry } from '@/types/place';
 
 const REGISTRY_PATH = 'themes/registry.json';
 const LOCAL_REGISTRY_FILE = path.join(process.cwd(), '.local-themes.json');
@@ -35,6 +35,11 @@ function sanitizeThemes(raw: unknown): ThemeTabEntry[] {
       isBuiltin: false,
       isStatic: false,
       count: typeof entry.count === 'number' ? entry.count : undefined,
+      ...(entry.themeCategory === 'food' ||
+      entry.themeCategory === 'travel' ||
+      entry.themeCategory === 'mixed'
+        ? { themeCategory: entry.themeCategory as ThemeCategory }
+        : {}),
     });
   }
   return cleaned.slice(0, MAX_SHARED_THEMES);

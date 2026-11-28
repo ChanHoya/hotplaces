@@ -81,8 +81,12 @@ function normalizeName(str) {
 function normalizeRegion(address) {
   const tokens = (address || '').trim().split(/\s+/).filter(Boolean);
   const rawSido = tokens[0] || '';
-  const sido = SIDO_MAP.get(rawSido) || rawSido || '기타';
   const sigungu = tokens[1] || '기타';
+  if (rawSido === '전남광주통합특별시') {
+    const sido = sigungu.endsWith('구') ? '광주' : '전남';
+    return { sido, sigungu };
+  }
+  const sido = SIDO_MAP.get(rawSido) || rawSido || '기타';
   return { sido, sigungu };
 }
 

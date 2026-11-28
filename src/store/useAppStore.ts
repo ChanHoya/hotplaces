@@ -9,12 +9,14 @@ import {
   SortOption,
   StudioMode,
   ThemeTabEntry,
+  TravelSubCategory,
 } from '@/types/place';
 
 export type CollectionFilter = 'ALL' | 'FAVORITES' | 'VISITED';
 
 export const UNIFIED_THEME_ID = '__unified__';
 export const CATCHTABLE_THEME_ID = '__catchtable__';
+export const TRAVEL_THEME_ID = '__travel__';
 export const DEFAULT_THEME_ID = '7dd3ac3f3d284d7cb2557aa3615bdde7';
 
 export const BUILTIN_THEMES: ThemeTabEntry[] = [
@@ -32,6 +34,15 @@ export const BUILTIN_THEMES: ThemeTabEntry[] = [
     externalLink: 'https://app.catchtable.co.kr/',
     isBuiltin: true,
     isStatic: false,
+    themeCategory: 'food',
+  },
+  {
+    id: TRAVEL_THEME_ID,
+    name: '드라이브 · 여행',
+    memo: '전국 드라이브코스 · 여행지 큐레이션 + 네이버 여행 리스트 통합',
+    isBuiltin: true,
+    isStatic: false,
+    themeCategory: 'travel',
   },
   {
     id: DEFAULT_THEME_ID,
@@ -77,6 +88,7 @@ interface AppState {
   searchQuery: string;
   categoryGroup: 'ALL' | CategoryGroup;
   foodCuisine: 'ALL' | FoodCuisine;
+  travelSubCategory: 'ALL' | TravelSubCategory;
   sido: 'ALL' | string;
   sigungu: 'ALL' | string;
   collectionFilter: CollectionFilter;
@@ -112,6 +124,7 @@ interface AppState {
   setSearchQuery: (q: string) => void;
   setCategoryGroup: (cat: 'ALL' | CategoryGroup) => void;
   setFoodCuisine: (cuisine: 'ALL' | FoodCuisine) => void;
+  setTravelSubCategory: (sub: 'ALL' | TravelSubCategory) => void;
   setSido: (sido: string) => void;
   setSigungu: (sigungu: string) => void;
   setCollectionFilter: (filter: CollectionFilter) => void;
@@ -147,6 +160,7 @@ export const useAppStore = create<AppState>()(
       searchQuery: '',
       categoryGroup: 'ALL',
       foodCuisine: 'ALL',
+      travelSubCategory: 'ALL',
       sido: 'ALL',
       sigungu: 'ALL',
       collectionFilter: 'ALL',
@@ -181,9 +195,14 @@ export const useAppStore = create<AppState>()(
         set((state) => ({
           categoryGroup,
           foodCuisine: categoryGroup === 'FOOD' ? state.foodCuisine : 'ALL',
+          travelSubCategory:
+            categoryGroup === 'TRAVEL' || categoryGroup === 'ALL'
+              ? state.travelSubCategory
+              : 'ALL',
           selectedSubCategory: 'ALL',
         })),
       setFoodCuisine: (foodCuisine) => set({ foodCuisine }),
+      setTravelSubCategory: (travelSubCategory) => set({ travelSubCategory }),
       setSido: (sido) => set({ sido, sigungu: 'ALL' }),
       setSigungu: (sigungu) => set({ sigungu }),
       setCollectionFilter: (collectionFilter) => set({ collectionFilter }),
@@ -275,6 +294,7 @@ export const useAppStore = create<AppState>()(
           searchQuery: '',
           categoryGroup: 'ALL',
           foodCuisine: 'ALL',
+          travelSubCategory: 'ALL',
           sido: 'ALL',
           sigungu: 'ALL',
           collectionFilter: 'ALL',

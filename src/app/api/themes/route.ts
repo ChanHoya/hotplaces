@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server';
 import { fetchNaverListDataset, NaverListError } from '@/lib/naver-server';
 import { deleteSharedTheme, readSharedThemes, upsertSharedTheme } from '@/lib/theme-store';
 import { BUILTIN_THEMES } from '@/store/useAppStore';
-import { ThemeTabEntry } from '@/types/place';
+import { ThemeCategory, ThemeTabEntry } from '@/types/place';
 
 const NO_STORE_HEADERS = {
   'Cache-Control': 'no-store, no-cache, must-revalidate',
@@ -22,9 +22,13 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
-  let body: { input?: string; customName?: string };
+  let body: { input?: string; customName?: string; themeCategory?: ThemeCategory };
   try {
-    body = (await request.json()) as { input?: string; customName?: string };
+    body = (await request.json()) as {
+      input?: string;
+      customName?: string;
+      themeCategory?: ThemeCategory;
+    };
   } catch {
     return NextResponse.json(
       { error: '잘못된 요청 형식입니다.' },
@@ -38,6 +42,20 @@ export async function POST(request: NextRequest) {
   try {
     const dataset = await fetchNaverListDataset(input);
     const builtinMatch = BUILTIN_THEMES.find((t) => t.id === dataset.meta.shareId);
+    const effectiveName = customName || dataset.meta.folderName || '새 테마 리스트';
+    const isAutoTravel =
+      dataset.meta.totalCount > 0 &&
+      (dataset.meta.categoryGroupCounts.TRAVEL >= dataset.meta.totalCount * 0.35 ||
+        /드라이브|여행|관광|명소|캠핑|차박|나들이|코스|수목원|공원/.test(effectiveName));
+
+    const resolvedCategory: ThemeCategory =
+      body.themeCategory === 'food' ||
+      body.themeCategory === 'travel' ||
+      body.themeCategory === 'mixed'
+        ? body.themeCategory
+        : isAutoTravel
+          ? 'travel'
+          : 'food';
 
     const theme: ThemeTabEntry = builtinMatch
       ? {
@@ -49,13 +67,14 @@ export async function POST(request: NextRequest) {
         }
       : {
           id: dataset.meta.shareId,
-          name: customName || dataset.meta.folderName || '새 테마 리스트',
+          name: effectiveName,
           memo: dataset.meta.memo,
           sourceUrl: dataset.meta.sourceUrl || (/^https?:\/\//i.test(input) ? input : undefined),
           externalLink: dataset.meta.externalLink,
           isBuiltin: false,
           isStatic: false,
           count: dataset.meta.totalCount,
+          themeCategory: resolvedCategory,
         };
 
     const { themes, storage } = await upsertSharedTheme(theme);

@@ -2,7 +2,7 @@
 
 import { FolderPlus, Link2, Loader2, X } from 'lucide-react';
 import { useState } from 'react';
-import { PlacesDataset, ThemeTabEntry } from '@/types/place';
+import { PlacesDataset, ThemeCategory, ThemeTabEntry } from '@/types/place';
 
 interface AddThemeModalProps {
   open: boolean;
@@ -21,6 +21,7 @@ export default function AddThemeModal({
 }: AddThemeModalProps) {
   const [urlInput, setUrlInput] = useState('');
   const [customTitle, setCustomTitle] = useState('');
+  const [themeCategory, setThemeCategory] = useState<'auto' | ThemeCategory>('auto');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -43,6 +44,7 @@ export default function AddThemeModal({
         body: JSON.stringify({
           input: trimmed,
           customName: customTitle.trim() || undefined,
+          ...(themeCategory !== 'auto' ? { themeCategory } : {}),
         }),
       });
       const data = await res.json();
@@ -59,6 +61,7 @@ export default function AddThemeModal({
       onThemeLoaded(theme, loaded, serverThemes);
       setUrlInput('');
       setCustomTitle('');
+      setThemeCategory('auto');
       onClose();
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : '리스트를 등록하는 중 오류가 발생했습니다.');
@@ -126,9 +129,42 @@ export default function AddThemeModal({
               type="text"
               value={customTitle}
               onChange={(e) => setCustomTitle(e.target.value)}
-              placeholder="예: 스페셜티 로스터리, 제주 맛집"
+              placeholder="예: 스페셜티 로스터리, 강원도 드라이브코스"
               className="mt-1.5 h-9 w-full rounded-xl border border-[#2A2A32] bg-[#101013] px-3 text-xs text-white placeholder:text-[#71717A] focus:border-[#C5F955] focus:outline-none"
             />
+          </div>
+
+          <div>
+            <span className="block text-xs font-semibold text-[#D4D4D8]">
+              리스트 성격 (여행 선택 시 &apos;드라이브·여행&apos; 탭에도 자동 통합)
+            </span>
+            <div className="mt-1.5 grid grid-cols-3 gap-1.5">
+              {(
+                [
+                  { value: 'auto', label: '자동 분류' },
+                  { value: 'food', label: '맛집 · 카페' },
+                  { value: 'travel', label: '드라이브 · 여행' },
+                ] as const
+              ).map((opt) => {
+                const active = themeCategory === opt.value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => setThemeCategory(opt.value)}
+                    className={`rounded-lg border py-1.5 text-[11px] font-semibold transition ${
+                      active
+                        ? opt.value === 'travel'
+                          ? 'border-[#38BDF8] bg-[#38BDF8]/15 text-[#60D1FA]'
+                          : 'border-[#C5F955] bg-[#C5F955]/15 text-[#C5F955]'
+                        : 'border-[#2B2B33] bg-[#121215] text-[#A1A1AA] hover:text-white'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           {error && (

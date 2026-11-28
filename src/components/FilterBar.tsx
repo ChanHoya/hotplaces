@@ -4,11 +4,13 @@ import { Bookmark, CheckCircle2, RotateCcw } from 'lucide-react';
 import {
   CATEGORY_FILTER_OPTIONS,
   classifyFoodCuisine,
+  classifyTravelSubCategory,
   FOOD_CUISINE_OPTIONS,
   getCategoryMeta,
+  TRAVEL_SUBCATEGORY_OPTIONS,
 } from '@/lib/categories';
 import { CollectionFilter, useAppStore } from '@/store/useAppStore';
-import { CategoryGroup, FoodCuisine, Place, SortOption } from '@/types/place';
+import { CategoryGroup, FoodCuisine, Place, SortOption, TravelSubCategory } from '@/types/place';
 
 interface FilterBarProps {
   allPlaces: Place[];
@@ -24,6 +26,7 @@ export default function FilterBar({
   const {
     categoryGroup,
     foodCuisine,
+    travelSubCategory,
     sido,
     sigungu,
     collectionFilter,
@@ -39,6 +42,7 @@ export default function FilterBar({
     visited,
     setCategoryGroup,
     setFoodCuisine,
+    setTravelSubCategory,
     setSido,
     setSigungu,
     setCollectionFilter,
@@ -63,6 +67,17 @@ export default function FilterBar({
     JAPANESE: 0,
     OTHER: 0,
   };
+  const travelSubCounts: Record<'ALL' | TravelSubCategory, number> = {
+    ALL: 0,
+    DRIVE_COAST: 0,
+    NATURE: 0,
+    PARK_GARDEN: 0,
+    CULTURE: 0,
+    THEME_ACTIVITY: 0,
+    CAMPING: 0,
+    KIDS: 0,
+    NIGHT_OTHER: 0,
+  };
   const sidoMap = new Map<string, number>();
   const sigunguMap = new Map<string, number>();
   const tagMap = new Map<string, number>();
@@ -75,6 +90,11 @@ export default function FilterBar({
       cuisineCounts.ALL += 1;
       const c = classifyFoodCuisine(p);
       if (c) cuisineCounts[c] += 1;
+    }
+    if (p.categoryGroup === 'TRAVEL') {
+      travelSubCounts.ALL += 1;
+      const ts = classifyTravelSubCategory(p);
+      if (ts) travelSubCounts[ts] += 1;
     }
     sidoMap.set(p.sido, (sidoMap.get(p.sido) || 0) + 1);
     if (sido === 'ALL' || p.sido === sido) {
@@ -100,6 +120,7 @@ export default function FilterBar({
   const hasActiveFilter =
     categoryGroup !== 'ALL' ||
     foodCuisine !== 'ALL' ||
+    travelSubCategory !== 'ALL' ||
     sido !== 'ALL' ||
     sigungu !== 'ALL' ||
     collectionFilter !== 'ALL' ||
@@ -153,6 +174,48 @@ export default function FilterBar({
             >
               <span>{badge}</span>
               <span className={`font-mono text-[10px] ${active ? 'text-white/85' : 'text-[#A1A1AA]'}`}>
+                {count}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    );
+  };
+
+  const showTravelSubRow =
+    categoryGroup === 'TRAVEL' ||
+    (travelSubCounts.ALL > 0 && travelSubCounts.ALL >= allPlaces.length * 0.5);
+
+  const renderTravelSubRow = (compact = false) => {
+    if (!showTravelSubRow || travelSubCounts.ALL === 0) return null;
+    return (
+      <div
+        className={`pointer-events-auto no-scrollbar flex items-center gap-1 overflow-x-auto ${
+          compact
+            ? 'pb-0.5'
+            : 'rounded-xl border border-[#38BDF8]/35 bg-[#18181C]/95 p-1 shadow-xl backdrop-blur'
+        }`}
+      >
+        {TRAVEL_SUBCATEGORY_OPTIONS.map((opt) => {
+          const count = travelSubCounts[opt.value];
+          if (opt.value !== 'ALL' && count === 0) return null;
+          const active = travelSubCategory === opt.value;
+          return (
+            <button
+              key={opt.value}
+              type="button"
+              onClick={() => setTravelSubCategory(opt.value)}
+              className={`inline-flex shrink-0 items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${
+                active
+                  ? 'bg-[#38BDF8] text-[#0B1218]'
+                  : compact
+                    ? 'border border-[#27272F] bg-[#121215] text-[#D4D4D8] hover:border-[#38BDF8]/60'
+                    : 'text-[#D4D4D8] hover:bg-[#25252C] hover:text-white'
+              }`}
+            >
+              <span>{opt.label}</span>
+              <span className={`font-mono text-[10px] ${active ? 'text-[#0B1218]/80' : 'text-[#A1A1AA]'}`}>
                 {count}
               </span>
             </button>
@@ -280,6 +343,9 @@ export default function FilterBar({
         {themeBadgeOptions.length > 0 && (
           <div className="flex flex-wrap gap-1.5">{renderCatchtableThemeRow(false)}</div>
         )}
+        {showTravelSubRow && travelSubCounts.ALL > 0 && (
+          <div className="flex flex-wrap gap-1.5">{renderTravelSubRow(false)}</div>
+        )}
         {categoryGroup === 'FOOD' && <div className="inline-flex max-w-full">{renderCuisineRow(false)}</div>}
       </div>
     );
@@ -320,6 +386,7 @@ export default function FilterBar({
             })}
           </div>
           {renderCatchtableThemeRow(true)}
+          {renderTravelSubRow(true)}
           {renderCuisineRow(true)}
         </>
       )}
@@ -328,6 +395,7 @@ export default function FilterBar({
       {variant === 'inspector' && (
         <>
           {renderCatchtableThemeRow(true)}
+          {renderTravelSubRow(true)}
           {renderCuisineRow(true)}
         </>
       )}

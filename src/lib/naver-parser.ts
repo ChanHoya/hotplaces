@@ -55,15 +55,29 @@ export function extractShareIdFromText(input: string): string | null {
 export function normalizeRegion(address: string): { sido: string; sigungu: string } {
   const tokens = (address || '').trim().split(/\s+/).filter(Boolean);
   const rawSido = tokens[0] || '';
-  const sido = SIDO_MAP.get(rawSido) || rawSido || '기타';
   const sigungu = tokens[1] || '기타';
+  if (rawSido === '전남광주통합특별시') {
+    const sido = sigungu.endsWith('구') ? '광주' : '전남';
+    return { sido, sigungu };
+  }
+  const sido = SIDO_MAP.get(rawSido) || rawSido || '기타';
   return { sido, sigungu };
 }
 
-function mapCategoryGroup(category: string): CategoryGroup {
+const TRAVEL_KEYWORD_RE =
+  /캠핑|글램핑|야영장|수목원|식물원|박물관|미술관|전망대|해수욕장|해변|폭포|테마파크|케이블카|루지|아쿠아리움|동물원|한옥마을|산성|성곽|궁궐|레일바이크|출렁다리|호수공원/;
+
+function mapCategoryGroup(category: string, cidPath?: string[], name?: string): CategoryGroup {
   if (category === '음식점') return 'FOOD';
   if (category === '카페') return 'CAFE';
   if (category === '여행') return 'TRAVEL';
+  if (Array.isArray(cidPath) && cidPath.includes('222117')) return 'TRAVEL';
+  if (
+    (category === '생활/문화' || category === '숙박' || category === '기타') &&
+    TRAVEL_KEYWORD_RE.test(name || '')
+  ) {
+    return 'TRAVEL';
+  }
   return 'OTHER';
 }
 
@@ -189,7 +203,8 @@ export function normalizeNaverBookmarkPayload(
 
     const name = (b.name || b.displayName || '').trim();
     const category = (b.mcidName || '기타').trim();
-    const categoryGroup = mapCategoryGroup(category);
+    const cidPath = Array.isArray(b.cidPath) ? b.cidPath.map(String) : [];
+    const categoryGroup = mapCategoryGroup(category, cidPath, name);
     const address = (b.address || '').trim();
     const { sido, sigungu } = normalizeRegion(address);
 
@@ -334,6 +349,8 @@ export function buildUnifiedDataset(
           sourceThemes: mergedThemes,
           sourceType: existing.sourceType || p.sourceType,
           chefName: existing.chefName || p.chefName,
+          travelSubCategory: existing.travelSubCategory || p.travelSubCategory,
+          driveTip: existing.driveTip || p.driveTip,
           ...(mergedBadges.length > 0 ? { themeBadges: mergedBadges } : {}),
         };
         if (mergedTags.length > 0) {

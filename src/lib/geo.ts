@@ -39,7 +39,7 @@ export interface CompanionPlace {
 
 /**
  * 선택한 장소 반경 내에서 함께 가기 좋은 연계 스팟을 추천합니다.
- * 음식점 선택 시 카페/여행 스팟을 우선하고, 카페/여행 선택 시 음식점을 우선 추천합니다.
+ * 음식점 선택 시 카페/여행 스팟을 우선하고, 카페/여행 선택 시 음식점·카페를 우선 추천합니다.
  */
 export function getNearbyCompanionPlaces(
   target: Place,
@@ -47,7 +47,12 @@ export function getNearbyCompanionPlaces(
   maxKm = 12,
   limit = 5
 ): CompanionPlace[] {
-  const preferredGroup = target.categoryGroup === 'FOOD' ? ['CAFE', 'TRAVEL'] : ['FOOD'];
+  const preferredGroup =
+    target.categoryGroup === 'FOOD'
+      ? ['CAFE', 'TRAVEL']
+      : target.categoryGroup === 'TRAVEL'
+        ? ['FOOD', 'CAFE']
+        : ['FOOD'];
 
   const candidates = allPlaces
     .filter((p) => p.id !== target.id && p.available)

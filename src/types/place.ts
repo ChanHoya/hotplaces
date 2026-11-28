@@ -2,6 +2,18 @@ export type CategoryGroup = 'FOOD' | 'CAFE' | 'TRAVEL' | 'OTHER';
 
 export type FoodCuisine = 'KOREAN' | 'CHINESE' | 'JAPANESE' | 'OTHER';
 
+export type TravelSubCategory =
+  | 'DRIVE_COAST'
+  | 'NATURE'
+  | 'PARK_GARDEN'
+  | 'CULTURE'
+  | 'THEME_ACTIVITY'
+  | 'CAMPING'
+  | 'KIDS'
+  | 'NIGHT_OTHER';
+
+export type ThemeCategory = 'food' | 'travel' | 'mixed';
+
 export type AuditStatus = 'OPEN' | 'CLOSED' | 'SUSPECT';
 
 export interface AuditRecord {
@@ -63,10 +75,12 @@ export interface Place {
   listName?: string;
   mismatchDetails?: string[];
   sourceThemes?: string[];
-  sourceType?: 'naver' | 'catchtable';
+  sourceType?: 'naver' | 'catchtable' | 'travel';
   themeBadges?: string[];
   chefName?: string;
   isCustomCatchtable?: boolean;
+  travelSubCategory?: TravelSubCategory;
+  driveTip?: string;
 }
 
 export interface DatasetMeta {
@@ -92,6 +106,7 @@ export interface ThemeTabEntry {
   isBuiltin?: boolean;
   isStatic?: boolean;
   count?: number;
+  themeCategory?: ThemeCategory;
 }
 
 export interface PlacesDataset {

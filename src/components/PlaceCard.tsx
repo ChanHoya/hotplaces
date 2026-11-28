@@ -1,7 +1,13 @@
 'use client';
 
 import { Bookmark, CheckCircle2, MapPin, StickyNote } from 'lucide-react';
-import { classifyFoodCuisine, getCategoryMeta, getFoodCuisineLabel } from '@/lib/categories';
+import {
+  classifyFoodCuisine,
+  classifyTravelSubCategory,
+  getCategoryMeta,
+  getFoodCuisineLabel,
+  getTravelSubCategoryLabel,
+} from '@/lib/categories';
 import { formatDistance } from '@/lib/geo';
 import { AuditRecord, Place } from '@/types/place';
 
@@ -31,8 +37,10 @@ export default function PlaceCard({
   const meta = getCategoryMeta(place.categoryGroup);
   const tags = place.curation?.tags?.slice(0, 2) || [];
   const cuisine = place.categoryGroup === 'FOOD' ? classifyFoodCuisine(place) : null;
-  const badgeText =
-    place.subCategory || (cuisine ? `음식점 · ${getFoodCuisineLabel(cuisine)}` : place.category);
+  const travelSub = place.categoryGroup === 'TRAVEL' ? classifyTravelSubCategory(place) : null;
+  const badgeText = travelSub
+    ? getTravelSubCategoryLabel(travelSub)
+    : place.subCategory || (cuisine ? `음식점 · ${getFoodCuisineLabel(cuisine)}` : place.category);
   const isClosed = auditRecord?.status === 'CLOSED';
 
   return (
@@ -87,6 +95,12 @@ export default function PlaceCard({
             <MapPin className="h-3 w-3 shrink-0 text-[#71717A]" />
             <span className="truncate">{place.address || `${place.sido} ${place.sigungu}`}</span>
           </p>
+
+          {place.driveTip && (
+            <p className="mt-1 truncate text-[11px] font-medium text-[#60D1FA]">
+              {place.driveTip}
+            </p>
+          )}
 
           {(place.themeBadges?.length || 0) > 0 && (
             <div className="mt-1.5 flex flex-wrap gap-1">

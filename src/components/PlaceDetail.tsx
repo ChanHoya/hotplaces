@@ -19,8 +19,10 @@ import {
 import { useMemo, useState } from 'react';
 import {
   classifyFoodCuisine,
+  classifyTravelSubCategory,
   getCategoryMeta,
   getFoodCuisineLabel,
+  getTravelSubCategoryLabel,
   resolvePlaceAudit,
 } from '@/lib/categories';
 import { formatDistance, getDistanceKm, getNearbyCompanionPlaces } from '@/lib/geo';
@@ -66,8 +68,10 @@ export default function PlaceDetail({
 
   const meta = getCategoryMeta(place.categoryGroup);
   const cuisine = place.categoryGroup === 'FOOD' ? classifyFoodCuisine(place) : null;
-  const categoryLabel =
-    place.subCategory || (cuisine ? `음식점 · ${getFoodCuisineLabel(cuisine)}` : place.category);
+  const travelSub = place.categoryGroup === 'TRAVEL' ? classifyTravelSubCategory(place) : null;
+  const categoryLabel = travelSub
+    ? `여행 · ${getTravelSubCategoryLabel(travelSub)}`
+    : place.subCategory || (cuisine ? `음식점 · ${getFoodCuisineLabel(cuisine)}` : place.category);
   const auditRecord = resolvePlaceAudit(place, auditRecords);
   const isClosed = auditRecord?.status === 'CLOSED';
   const sourceThemes = place.sourceThemes || [];
@@ -252,6 +256,12 @@ export default function PlaceDetail({
                   {tName}
                 </span>
               ))}
+            </div>
+          )}
+
+          {place.driveTip && (
+            <div className="mt-2 rounded-lg border border-[#38BDF8]/30 bg-[#38BDF8]/10 px-2.5 py-1.5 text-[11px] font-medium text-[#7DD3FC]">
+              {place.driveTip}
             </div>
           )}
 
@@ -460,7 +470,9 @@ export default function PlaceDetail({
             <span>
               {place.categoryGroup === 'FOOD'
                 ? '식사 후 함께 가기 좋은 근처 카페 · 나들이'
-                : '근처 함께 들르기 좋은 추천 장소'}
+                : place.categoryGroup === 'TRAVEL'
+                  ? '근처 함께 들르기 좋은 추천 맛집 · 카페'
+                  : '근처 함께 들르기 좋은 추천 장소'}
             </span>
           </div>
 

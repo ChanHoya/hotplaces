@@ -21,7 +21,13 @@ import {
 } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { classifyFoodCuisine, getAuditKey, resolvePlaceAudit } from '@/lib/categories';
+import {
+  classifyFoodCuisine,
+  classifyTravelSubCategory,
+  getAuditKey,
+  getTravelSubCategoryLabel,
+  resolvePlaceAudit,
+} from '@/lib/categories';
 import { getDistanceKm, getNearbyCompanionPlaces, isWithinBounds } from '@/lib/geo';
 import { buildUnifiedDataset, getDatasetViewport } from '@/lib/naver-parser';
 import {
@@ -29,6 +35,7 @@ import {
   CATCHTABLE_THEME_ID,
   CollectionFilter,
   DEFAULT_THEME_ID,
+  TRAVEL_THEME_ID,
   UNIFIED_THEME_ID,
   useAppStore,
 } from '@/store/useAppStore';
@@ -41,6 +48,7 @@ import {
   PlacesDataset,
   StudioMode,
   ThemeTabEntry,
+  TravelSubCategory,
 } from '@/types/place';
 import AddThemeModal from './AddThemeModal';
 import CatchtableImportModal from './CatchtableImportModal';
@@ -56,10 +64,21 @@ import PlaceList, { PlaceWithDistance } from './PlaceList';
 interface FoodMapAppProps {
   dataset: PlacesDataset;
   catchtableDataset: PlacesDataset;
+  travelDataset: PlacesDataset;
 }
 
 const VALID_CAT_GROUPS = new Set<CategoryGroup>(['FOOD', 'CAFE', 'TRAVEL', 'OTHER']);
 const VALID_CUISINES = new Set<FoodCuisine>(['KOREAN', 'CHINESE', 'JAPANESE', 'OTHER']);
+const VALID_TRAVEL_SUBS = new Set<TravelSubCategory>([
+  'DRIVE_COAST',
+  'NATURE',
+  'PARK_GARDEN',
+  'CULTURE',
+  'THEME_ACTIVITY',
+  'CAMPING',
+  'KIDS',
+  'NIGHT_OTHER',
+]);
 const emptySubscribe = () => () => {};
 
 function pickCourseCandidate(
@@ -79,7 +98,11 @@ function pickCourseCandidate(
   return source[Math.floor(Math.random() * source.length)] ?? null;
 }
 
-export default function FoodMapApp({ dataset, catchtableDataset }: FoodMapAppProps) {
+export default function FoodMapApp({
+  dataset,
+  catchtableDataset,
+  travelDataset,
+}: FoodMapAppProps) {
   const searchParams = useSearchParams();
   const desktopSearchRef = useRef<HTMLInputElement | null>(null);
   const mobileSearchRef = useRef<HTMLInputElement | null>(null);
@@ -97,6 +120,7 @@ export default function FoodMapApp({ dataset, catchtableDataset }: FoodMapAppPro
   const [loadedDatasets, setLoadedDatasets] = useState<Record<string, PlacesDataset>>(() => ({
     [dataset.meta.shareId]: dataset,
     [CATCHTABLE_THEME_ID]: catchtableDataset,
+    [TRAVEL_THEME_ID]: travelDataset,
   }));
   const [serverThemes, setServerThemes] = useState<ThemeTabEntry[]>([]);
   const [auditRecords, setAuditRecords] = useState<Record<string, AuditRecord>>({});
@@ -111,6 +135,7 @@ export default function FoodMapApp({ dataset, catchtableDataset }: FoodMapAppPro
     searchQuery,
     categoryGroup,
     foodCuisine,
+    travelSubCategory,
     sido,
     sigungu,
     collectionFilter,
@@ -133,6 +158,7 @@ export default function FoodMapApp({ dataset, catchtableDataset }: FoodMapAppPro
     setSearchQuery,
     setCategoryGroup,
     setFoodCuisine,
+    setTravelSubCategory,
     setSido,
     setSigungu,
     setCollectionFilter,
@@ -185,6 +211,39 @@ export default function FoodMapApp({ dataset, catchtableDataset }: FoodMapAppPro
     return merged;
   }, [mounted, serverThemes, customThemes]);
 
+  const mergedTravelDataset = useMemo(() => {
+    const travelExtraEntries = nonUnifiedThemes
+      .filter(
+        (t) =>
+          t.id !== TRAVEL_THEME_ID &&
+          t.themeCategory === 'travel' &&
+          Boolean(loadedDatasets[t.id])
+      )
+      .map((t) => ({
+        themeName: loadedDatasets[t.id].meta.folderName || t.name,
+        dataset: loadedDatasets[t.id],
+      }));
+
+    if (travelExtraEntries.length === 0) {
+      return loadedDatasets[TRAVEL_THEME_ID] || travelDataset;
+    }
+
+    const baseDs = loadedDatasets[TRAVEL_THEME_ID] || travelDataset;
+    const built = buildUnifiedDataset([
+      { themeName: baseDs.meta.folderName, dataset: baseDs },
+      ...travelExtraEntries,
+    ]);
+    return {
+      ...built,
+      meta: {
+        ...built.meta,
+        folderName: '드라이브 · 여행',
+        shareId: TRAVEL_THEME_ID,
+        memo: `전국 드라이브코스 · 여행지 큐레이션 + 네이버 여행 리스트 ${travelExtraEntries.length}개 통합 (${built.places.length}곳)`,
+      },
+    };
+  }, [nonUnifiedThemes, loadedDatasets, travelDataset]);
+
   const unifiedDataset = useMemo(() => {
     const entries = nonUnifiedThemes
       .filter((t) => Boolean(loadedDatasets[t.id]))
@@ -198,7 +257,7 @@ export default function FoodMapApp({ dataset, catchtableDataset }: FoodMapAppPro
   const allThemes: ThemeTabEntry[] = useMemo(() => {
     const unifiedMeta = BUILTIN_THEMES[0];
     const mappedNonUnified = nonUnifiedThemes.map((t) => {
-      const ds = loadedDatasets[t.id];
+      const ds = t.id === TRAVEL_THEME_ID ? mergedTravelDataset : loadedDatasets[t.id];
       return ds
         ? {
             ...t,
@@ -220,7 +279,7 @@ export default function FoodMapApp({ dataset, catchtableDataset }: FoodMapAppPro
     };
 
     return [unifiedTab, ...mappedNonUnified];
-  }, [nonUnifiedThemes, loadedDatasets, unifiedDataset]);
+  }, [nonUnifiedThemes, loadedDatasets, mergedTravelDataset, unifiedDataset]);
 
   // Sync shared server themes and audit records on mount and when tab becomes visible
   useEffect(() => {
@@ -280,7 +339,9 @@ export default function FoodMapApp({ dataset, catchtableDataset }: FoodMapAppPro
   const activeDataset =
     activeThemeId === UNIFIED_THEME_ID
       ? unifiedDataset
-      : loadedDatasets[activeThemeId] || dataset;
+      : activeThemeId === TRAVEL_THEME_ID
+        ? mergedTravelDataset
+        : loadedDatasets[activeThemeId] || dataset;
   const activeTheme = allThemes.find((t) => t.id === activeThemeId) || allThemes[1] || allThemes[0];
   const isDefaultTheme = activeThemeId === dataset.meta.shareId;
 
@@ -317,6 +378,9 @@ export default function FoodMapApp({ dataset, catchtableDataset }: FoodMapAppPro
         setThemeError(null);
         const results = await Promise.allSettled(
           missing.map(async (t) => {
+            if (t.id === TRAVEL_THEME_ID) {
+              return loadedDatasets[TRAVEL_THEME_ID] || travelDataset;
+            }
             if (t.id === CATCHTABLE_THEME_ID) {
               const res = await fetch('/api/catchtable', { cache: 'no-store' });
               if (!res.ok) throw new Error(`Failed ${t.name}`);
@@ -378,7 +442,7 @@ export default function FoodMapApp({ dataset, catchtableDataset }: FoodMapAppPro
       const vp = getDatasetViewport(built.places);
       requestFocus(vp.lat, vp.lng, vp.zoom);
     },
-    [serverThemes, customThemes, loadedDatasets, selectPlace, requestFocus]
+    [serverThemes, customThemes, loadedDatasets, travelDataset, selectPlace, requestFocus]
   );
 
   const handleManualAudit = useCallback(
@@ -412,6 +476,66 @@ export default function FoodMapApp({ dataset, catchtableDataset }: FoodMapAppPro
       }
     },
     [showToast]
+  );
+
+  const loadTravelDatasets = useCallback(
+    async (options?: { force?: boolean; selectPlaceId?: string; skipViewport?: boolean }) => {
+      const travelSubThemes = nonUnifiedThemes.filter(
+        (t) => t.id !== TRAVEL_THEME_ID && t.themeCategory === 'travel'
+      );
+      const missing = travelSubThemes.filter(
+        (t) => options?.force || !loadedDatasets[t.id]
+      );
+
+      let nextMap = loadedDatasets;
+      if (missing.length > 0) {
+        setThemeLoading(true);
+        setThemeError(null);
+        const results = await Promise.allSettled(
+          missing.map(async (t) => {
+            const input = t.sourceUrl || t.id;
+            const res = await fetch(`/api/naver-list?input=${encodeURIComponent(input)}`);
+            if (!res.ok) throw new Error(`Failed ${t.name}`);
+            return (await res.json()) as PlacesDataset;
+          })
+        );
+        nextMap = { ...loadedDatasets };
+        for (const r of results) {
+          if (r.status === 'fulfilled') {
+            nextMap[r.value.meta.shareId] = r.value;
+          }
+        }
+        setLoadedDatasets(nextMap);
+        setThemeLoading(false);
+      }
+
+      const baseDs = nextMap[TRAVEL_THEME_ID] || travelDataset;
+      const extra = travelSubThemes
+        .filter((t) => Boolean(nextMap[t.id]))
+        .map((t) => ({
+          themeName: nextMap[t.id].meta.folderName || t.name,
+          dataset: nextMap[t.id],
+        }));
+      const combined =
+        extra.length > 0
+          ? buildUnifiedDataset([{ themeName: baseDs.meta.folderName, dataset: baseDs }, ...extra])
+          : baseDs;
+
+      if (options?.selectPlaceId) {
+        const found = combined.places.find(
+          (p) => p.id === options.selectPlaceId || p.naverSid === options.selectPlaceId
+        );
+        if (found) {
+          selectPlace(found.id, { lat: found.lat, lng: found.lng, zoom: 14 });
+          return;
+        }
+      }
+      if (!options?.skipViewport) {
+        const vp = getDatasetViewport(combined.places);
+        requestFocus(vp.lat, vp.lng, vp.zoom);
+      }
+    },
+    [nonUnifiedThemes, loadedDatasets, travelDataset, selectPlace, requestFocus]
   );
 
   const loadCatchtableDataset = useCallback(
@@ -566,6 +690,17 @@ export default function FoodMapApp({ dataset, catchtableDataset }: FoodMapAppPro
         return;
       }
 
+      if (theme.id === TRAVEL_THEME_ID) {
+        if (activeThemeId !== TRAVEL_THEME_ID) {
+          selectPlace(null);
+          resetFilters();
+          setActiveThemeId(TRAVEL_THEME_ID);
+          setThemeError(null);
+        }
+        void loadTravelDatasets();
+        return;
+      }
+
       if (theme.id === CATCHTABLE_THEME_ID) {
         if (activeThemeId !== CATCHTABLE_THEME_ID) {
           selectPlace(null);
@@ -611,6 +746,7 @@ export default function FoodMapApp({ dataset, catchtableDataset }: FoodMapAppPro
       loadThemeDataset,
       loadUnifiedDatasets,
       loadCatchtableDataset,
+      loadTravelDatasets,
     ]
   );
 
@@ -677,6 +813,7 @@ export default function FoodMapApp({ dataset, catchtableDataset }: FoodMapAppPro
     const q = searchParams.get('q');
     const cat = searchParams.get('cat');
     const qCuisine = searchParams.get('cuisine');
+    const qTravelType = searchParams.get('travelType');
     const qCtTheme = searchParams.get('ctTheme');
     const qSido = searchParams.get('sido');
     const qSigungu = searchParams.get('sigungu');
@@ -690,9 +827,20 @@ export default function FoodMapApp({ dataset, catchtableDataset }: FoodMapAppPro
     if (qCuisine && VALID_CUISINES.has(qCuisine as FoodCuisine)) {
       setFoodCuisine(qCuisine as FoodCuisine);
     }
+    if (qTravelType && VALID_TRAVEL_SUBS.has(qTravelType as TravelSubCategory)) {
+      setTravelSubCategory(qTravelType as TravelSubCategory);
+    }
     if (qCtTheme) setCatchtableTheme(qCtTheme);
     if (qSido) setSido(qSido);
     if (qSigungu) setSigungu(qSigungu);
+
+    if (qShare === TRAVEL_THEME_ID) {
+      setActiveThemeId(TRAVEL_THEME_ID);
+      void Promise.resolve().then(() =>
+        loadTravelDatasets({ selectPlaceId: qPlace || undefined })
+      );
+      return;
+    }
 
     if (qShare === CATCHTABLE_THEME_ID) {
       setActiveThemeId(CATCHTABLE_THEME_ID);
@@ -774,6 +922,7 @@ export default function FoodMapApp({ dataset, catchtableDataset }: FoodMapAppPro
     setSearchQuery,
     setCategoryGroup,
     setFoodCuisine,
+    setTravelSubCategory,
     setSido,
     setSigungu,
     setCatchtableTheme,
@@ -781,15 +930,33 @@ export default function FoodMapApp({ dataset, catchtableDataset }: FoodMapAppPro
     addCustomTheme,
     loadUnifiedDatasets,
     loadCatchtableDataset,
+    loadTravelDatasets,
     requestFocus,
     showToast,
     selectPlace,
   ]);
 
-  // Selected place inside active dataset
+  // Combined pool of all loaded places for cross-theme companion spot lookup (e.g. Travel -> nearby Restaurants/Cafes)
+  const companionPool = useMemo(() => {
+    const byId = new Map<string, Place>();
+    for (const p of activeDataset.places) {
+      byId.set(p.id, p);
+    }
+    for (const ds of Object.values(loadedDatasets)) {
+      for (const p of ds.places) {
+        if (!byId.has(p.id)) byId.set(p.id, p);
+      }
+    }
+    return Array.from(byId.values());
+  }, [activeDataset.places, loadedDatasets]);
+
+  // Selected place inside active dataset (falling back to cross-theme companion pool)
   const selectedPlace = useMemo(
-    () => activeDataset.places.find((p) => p.id === selectedPlaceId) ?? null,
-    [activeDataset.places, selectedPlaceId]
+    () =>
+      activeDataset.places.find((p) => p.id === selectedPlaceId) ??
+      companionPool.find((p) => p.id === selectedPlaceId) ??
+      null,
+    [activeDataset.places, companionPool, selectedPlaceId]
   );
 
   // Sync URL query params cleanly without Next.js navigation reload
@@ -800,6 +967,7 @@ export default function FoodMapApp({ dataset, catchtableDataset }: FoodMapAppPro
     if (searchQuery.trim()) params.set('q', searchQuery.trim());
     if (categoryGroup !== 'ALL') params.set('cat', categoryGroup);
     if (categoryGroup === 'FOOD' && foodCuisine !== 'ALL') params.set('cuisine', foodCuisine);
+    if (travelSubCategory !== 'ALL') params.set('travelType', travelSubCategory);
     if (catchtableTheme !== 'ALL') params.set('ctTheme', catchtableTheme);
     if (sido !== 'ALL') params.set('sido', sido);
     if (sigungu !== 'ALL') params.set('sigungu', sigungu);
@@ -815,6 +983,7 @@ export default function FoodMapApp({ dataset, catchtableDataset }: FoodMapAppPro
     searchQuery,
     categoryGroup,
     foodCuisine,
+    travelSubCategory,
     catchtableTheme,
     sido,
     sigungu,
@@ -927,6 +1096,12 @@ export default function FoodMapApp({ dataset, catchtableDataset }: FoodMapAppPro
       ) {
         continue;
       }
+      if (
+        travelSubCategory !== 'ALL' &&
+        classifyTravelSubCategory(place) !== travelSubCategory
+      ) {
+        continue;
+      }
       if (sido !== 'ALL' && place.sido !== sido) continue;
       if (sigungu !== 'ALL' && place.sigungu !== sigungu) continue;
       if (selectedTag !== 'ALL' && !(place.curation?.tags || []).includes(selectedTag)) continue;
@@ -950,7 +1125,14 @@ export default function FoodMapApp({ dataset, catchtableDataset }: FoodMapAppPro
       if (q) {
         const tagText = (place.curation?.tags || []).join(' ');
         const badgeText = (place.themeBadges || []).join(' ');
-        const haystack = `${place.name} ${place.address} ${place.sido} ${place.sigungu} ${place.category} ${place.subCategory || ''} ${tagText} ${badgeText} ${place.chefName || ''}`.toLowerCase();
+        const travelSubText =
+          place.categoryGroup === 'TRAVEL'
+            ? (() => {
+                const ts = classifyTravelSubCategory(place);
+                return ts ? getTravelSubCategoryLabel(ts) : '';
+              })()
+            : '';
+        const haystack = `${place.name} ${place.address} ${place.sido} ${place.sigungu} ${place.category} ${place.subCategory || ''} ${travelSubText} ${tagText} ${badgeText} ${place.chefName || ''} ${place.driveTip || ''}`.toLowerCase();
         if (!haystack.includes(q)) continue;
       }
 
@@ -980,6 +1162,7 @@ export default function FoodMapApp({ dataset, catchtableDataset }: FoodMapAppPro
     searchQuery,
     categoryGroup,
     foodCuisine,
+    travelSubCategory,
     sido,
     sigungu,
     selectedTag,
@@ -1032,7 +1215,7 @@ export default function FoodMapApp({ dataset, catchtableDataset }: FoodMapAppPro
       }
       setStudioMode(mode);
       if (mode === 'event-course') {
-        const picked = pickCourseCandidate(mapPlaces, activeDataset.places, courseState?.placeId);
+        const picked = pickCourseCandidate(mapPlaces, companionPool, courseState?.placeId);
         if (picked) {
           setCourseState((prev) => ({
             placeId: picked.id,
@@ -1049,7 +1232,7 @@ export default function FoodMapApp({ dataset, catchtableDataset }: FoodMapAppPro
     [
       studioMode,
       mapPlaces,
-      activeDataset.places,
+      companionPool,
       courseState?.placeId,
       setStudioMode,
       setInspectorOpen,
@@ -1061,27 +1244,27 @@ export default function FoodMapApp({ dataset, catchtableDataset }: FoodMapAppPro
     if (studioMode !== 'event-course') return null;
     const main =
       (courseState?.placeId
-        ? activeDataset.places.find((p) => p.id === courseState.placeId)
+        ? companionPool.find((p) => p.id === courseState.placeId)
         : null) ?? mapPlaces[0] ?? null;
     if (!main) return null;
-    const companionMatch = getNearbyCompanionPlaces(main, activeDataset.places, 15, 1)[0];
+    const companionMatch = getNearbyCompanionPlaces(main, companionPool, 15, 1)[0];
     return {
       main,
       companion: companionMatch?.place ?? null,
       distanceKm: companionMatch?.distanceKm,
       fitNonce: courseState?.fitNonce ?? 1,
     };
-  }, [studioMode, courseState, activeDataset.places, mapPlaces]);
+  }, [studioMode, courseState, companionPool, mapPlaces]);
 
   const handleRerollCourse = useCallback(() => {
-    const picked = pickCourseCandidate(mapPlaces, activeDataset.places, activeCourseRoute?.main.id);
+    const picked = pickCourseCandidate(mapPlaces, companionPool, activeCourseRoute?.main.id);
     if (picked) {
       setCourseState((prev) => ({
         placeId: picked.id,
         fitNonce: (prev?.fitNonce ?? 0) + 1,
       }));
     }
-  }, [mapPlaces, activeDataset.places, activeCourseRoute]);
+  }, [mapPlaces, companionPool, activeCourseRoute]);
 
   const handleFitCourse = useCallback(() => {
     if (!activeCourseRoute) return;
@@ -1287,6 +1470,9 @@ export default function FoodMapApp({ dataset, catchtableDataset }: FoodMapAppPro
                   {theme.id === CATCHTABLE_THEME_ID && (
                     <span className="h-2 w-2 shrink-0 rounded-full bg-[#FF5A36]" />
                   )}
+                  {(theme.id === TRAVEL_THEME_ID || theme.themeCategory === 'travel') && (
+                    <span className="h-2 w-2 shrink-0 rounded-full bg-[#38BDF8]" />
+                  )}
                   <span className="max-w-[170px] truncate">{theme.name}</span>
                   {theme.count !== undefined && (
                     <span
@@ -1307,7 +1493,9 @@ export default function FoodMapApp({ dataset, catchtableDataset }: FoodMapAppPro
                         ? void loadUnifiedDatasets({ force: true })
                         : theme.id === CATCHTABLE_THEME_ID
                           ? void loadCatchtableDataset()
-                          : void loadThemeDataset(theme.sourceUrl || theme.id, { force: true })
+                          : theme.id === TRAVEL_THEME_ID
+                            ? void loadTravelDatasets({ force: true })
+                            : void loadThemeDataset(theme.sourceUrl || theme.id, { force: true })
                     }
                     disabled={themeLoading}
                     title="리스트 새로고침"
@@ -1467,7 +1655,9 @@ export default function FoodMapApp({ dataset, catchtableDataset }: FoodMapAppPro
                     ? void loadUnifiedDatasets({ force: true })
                     : activeThemeId === CATCHTABLE_THEME_ID
                       ? void loadCatchtableDataset()
-                      : void loadThemeDataset(activeTheme?.sourceUrl || activeThemeId, { force: true })
+                      : activeThemeId === TRAVEL_THEME_ID
+                        ? void loadTravelDatasets({ force: true })
+                        : void loadThemeDataset(activeTheme?.sourceUrl || activeThemeId, { force: true })
                 }
                 className="rounded bg-red-500/20 px-2 py-0.5 font-semibold text-white hover:bg-red-500/35"
               >
@@ -1576,7 +1766,7 @@ export default function FoodMapApp({ dataset, catchtableDataset }: FoodMapAppPro
               <div className="absolute inset-0 z-20 bg-[#16161A]">
                 <PlaceDetail
                   place={selectedPlace}
-                  allPlaces={activeDataset.places}
+                  allPlaces={companionPool}
                   mounted={mounted}
                   shareThemeId={shareThemeParam}
                   auditRecords={auditRecords}
@@ -1593,7 +1783,7 @@ export default function FoodMapApp({ dataset, catchtableDataset }: FoodMapAppPro
       {/* Mobile Bottom Sheet */}
       <MobileBottomSheet
         items={filteredItems}
-        allPlaces={activeDataset.places}
+        allPlaces={companionPool}
         selectedPlace={selectedPlace}
         mounted={mounted}
         shareThemeId={shareThemeParam}

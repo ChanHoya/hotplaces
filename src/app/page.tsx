@@ -2,10 +2,12 @@ import { Suspense } from 'react';
 import FoodMapApp from '@/components/FoodMapApp';
 import rawCatchtableDataset from '@/data/catchtable-places.json';
 import rawDataset from '@/data/places.json';
+import rawTravelDataset from '@/data/travel-places.json';
 import { PlacesDataset } from '@/types/place';
 
 const dataset = rawDataset as PlacesDataset;
 const catchtableDataset = rawCatchtableDataset as PlacesDataset;
+const travelDataset = rawTravelDataset as PlacesDataset;
 
 export default function HomePage() {
   return (
@@ -16,7 +18,11 @@ export default function HomePage() {
         </div>
       }
     >
-      <FoodMapApp dataset={dataset} catchtableDataset={catchtableDataset} />
+      <FoodMapApp
+        dataset={dataset}
+        catchtableDataset={catchtableDataset}
+        travelDataset={travelDataset}
+      />
     </Suspense>
   );
 }
