@@ -129,7 +129,7 @@ export const useAppStore = create<AppState>()(
       hoveredPlaceId: null,
       userLocation: null,
       focusRequest: null,
-      sheetSnap: 'half',
+      sheetSnap: 'closed',
 
       studioMode: 'map',
       inspectorOpen: true,
@@ -160,6 +160,14 @@ export const useAppStore = create<AppState>()(
       setStudioMode: (studioMode) =>
         set((state) => ({
           studioMode,
+          sheetSnap:
+            studioMode === 'saved'
+              ? state.sheetSnap === 'closed'
+                ? 'half'
+                : state.sheetSnap
+              : studioMode === 'event-course' || studioMode === 'event-stamp'
+                ? 'closed'
+                : state.sheetSnap,
           collectionFilter:
             studioMode === 'saved'
               ? state.collectionFilter === 'ALL'

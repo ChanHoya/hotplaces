@@ -106,13 +106,13 @@ export default function MapContainer({
 
       {/* Optional Event Overlay (Course Picker / Stamp Passport) */}
       {eventOverlay && (
-        <div className="pointer-events-none absolute inset-x-3 bottom-24 z-20 flex justify-start lg:inset-x-4 lg:bottom-16">
+        <div className="pointer-events-none absolute inset-x-3 bottom-28 z-20 flex justify-start lg:inset-x-4 lg:bottom-16">
           <div className="pointer-events-auto w-full max-w-md">{eventOverlay}</div>
         </div>
       )}
 
       {/* Bottom Left/Center Status & Search This Area Controls */}
-      <div className="pointer-events-none absolute bottom-24 left-3 z-20 flex flex-wrap items-center gap-2 lg:bottom-4 lg:left-4">
+      <div className="pointer-events-none absolute bottom-28 left-3 z-20 flex flex-wrap items-center gap-2 lg:bottom-4 lg:left-4">
         <button
           type="button"
           onClick={handleSearchThisArea}
@@ -147,7 +147,7 @@ export default function MapContainer({
       </div>
 
       {/* Bottom right: Metro overview + GPS locate */}
-      <div className="absolute bottom-24 right-3 z-20 flex flex-col gap-2 lg:bottom-4 lg:right-4">
+      <div className="absolute bottom-28 right-3 z-20 flex flex-col gap-2 lg:bottom-4 lg:right-4">
         <button
           type="button"
           onClick={handleResetMetroView}

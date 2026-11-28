@@ -92,6 +92,7 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
     setUserLocation,
     setStudioMode,
     setInspectorOpen,
+    setSheetSnap,
     setMapTheme,
     setActiveListId,
     setActiveThemeId,
@@ -617,6 +618,8 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
     setStudioMode(mode);
     if (mode === 'saved') {
       setInspectorOpen(true);
+    } else if (mode === 'map' && typeof window !== 'undefined' && window.innerWidth < 1024) {
+      setSheetSnap('closed');
     }
   };
 

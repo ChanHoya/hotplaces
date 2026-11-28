@@ -89,7 +89,7 @@ export interface MapBounds {
 
 export type SortOption = 'latest' | 'distance' | 'name';
 
-export type SheetSnap = 'peek' | 'half' | 'full';
+export type SheetSnap = 'closed' | 'half' | 'full';
 
 export type MapTheme = 'dark' | 'light';
 
