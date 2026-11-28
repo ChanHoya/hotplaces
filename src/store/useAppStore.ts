@@ -1,0 +1,226 @@
+import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
+import {
+  CategoryGroup,
+  MapBounds,
+  MapTheme,
+  SheetSnap,
+  SortOption,
+  StudioMode,
+} from '@/types/place';
+
+export type CollectionFilter = 'ALL' | 'FAVORITES' | 'VISITED';
+
+export interface FocusRequest {
+  lat: number;
+  lng: number;
+  zoom?: number;
+  nonce: number;
+}
+
+export interface UserLocation {
+  lat: number;
+  lng: number;
+}
+
+function formatTodayDate(): string {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}.${m}.${day}`;
+}
+
+interface AppState {
+  searchQuery: string;
+  categoryGroup: 'ALL' | CategoryGroup;
+  sido: 'ALL' | string;
+  sigungu: 'ALL' | string;
+  collectionFilter: CollectionFilter;
+  sortBy: SortOption;
+  boundsFilter: MapBounds | null;
+  liveBounds: MapBounds | null;
+  selectedPlaceId: string | null;
+  hoveredPlaceId: string | null;
+  userLocation: UserLocation | null;
+  focusRequest: FocusRequest | null;
+  sheetSnap: SheetSnap;
+
+  // Meshy Studio workspace state
+  studioMode: StudioMode;
+  inspectorOpen: boolean;
+  mapTheme: MapTheme;
+  selectedTag: 'ALL' | string;
+  selectedSubCategory: 'ALL' | string;
+  activeListId: 'ALL' | string;
+
+  // Persisted user collections
+  favorites: string[];
+  visited: string[];
+  visitedDates: Record<string, string>;
+  memos: Record<string, string>;
+
+  setSearchQuery: (q: string) => void;
+  setCategoryGroup: (cat: 'ALL' | CategoryGroup) => void;
+  setSido: (sido: string) => void;
+  setSigungu: (sigungu: string) => void;
+  setCollectionFilter: (filter: CollectionFilter) => void;
+  setSortBy: (sort: SortOption) => void;
+  setBoundsFilter: (bounds: MapBounds | null) => void;
+  setLiveBounds: (bounds: MapBounds | null) => void;
+  setHoveredPlaceId: (id: string | null) => void;
+  setUserLocation: (loc: UserLocation | null) => void;
+  setSheetSnap: (snap: SheetSnap) => void;
+  setStudioMode: (mode: StudioMode) => void;
+  setInspectorOpen: (open: boolean) => void;
+  setMapTheme: (theme: MapTheme) => void;
+  setSelectedTag: (tag: string) => void;
+  setSelectedSubCategory: (sub: string) => void;
+  setActiveListId: (listId: string) => void;
+  requestFocus: (lat: number, lng: number, zoom?: number) => void;
+  selectPlace: (id: string | null, focusCoords?: { lat: number; lng: number; zoom?: number }) => void;
+  resetFilters: () => void;
+
+  toggleFavorite: (id: string) => void;
+  toggleVisited: (id: string) => void;
+  setMemo: (id: string, memo: string) => void;
+}
+
+export const useAppStore = create<AppState>()(
+  persist(
+    (set) => ({
+      searchQuery: '',
+      categoryGroup: 'ALL',
+      sido: 'ALL',
+      sigungu: 'ALL',
+      collectionFilter: 'ALL',
+      sortBy: 'latest',
+      boundsFilter: null,
+      liveBounds: null,
+      selectedPlaceId: null,
+      hoveredPlaceId: null,
+      userLocation: null,
+      focusRequest: null,
+      sheetSnap: 'half',
+
+      studioMode: 'map',
+      inspectorOpen: true,
+      mapTheme: 'dark',
+      selectedTag: 'ALL',
+      selectedSubCategory: 'ALL',
+      activeListId: 'ALL',
+
+      favorites: [],
+      visited: [],
+      visitedDates: {},
+      memos: {},
+
+      setSearchQuery: (searchQuery) => set({ searchQuery }),
+      setCategoryGroup: (categoryGroup) => set({ categoryGroup, selectedSubCategory: 'ALL' }),
+      setSido: (sido) => set({ sido, sigungu: 'ALL' }),
+      setSigungu: (sigungu) => set({ sigungu }),
+      setCollectionFilter: (collectionFilter) => set({ collectionFilter }),
+      setSortBy: (sortBy) => set({ sortBy }),
+      setBoundsFilter: (boundsFilter) => set({ boundsFilter }),
+      setLiveBounds: (liveBounds) => set({ liveBounds }),
+      setHoveredPlaceId: (hoveredPlaceId) => set({ hoveredPlaceId }),
+      setUserLocation: (userLocation) => set({ userLocation }),
+      setSheetSnap: (sheetSnap) => set({ sheetSnap }),
+      setStudioMode: (studioMode) =>
+        set((state) => ({
+          studioMode,
+          collectionFilter:
+            studioMode === 'saved'
+              ? state.collectionFilter === 'ALL'
+                ? 'FAVORITES'
+                : state.collectionFilter
+              : studioMode === 'map' && state.collectionFilter !== 'ALL'
+                ? 'ALL'
+                : state.collectionFilter,
+        })),
+      setInspectorOpen: (inspectorOpen) => set({ inspectorOpen }),
+      setMapTheme: (mapTheme) => set({ mapTheme }),
+      setSelectedTag: (selectedTag) => set({ selectedTag }),
+      setSelectedSubCategory: (selectedSubCategory) => set({ selectedSubCategory }),
+      setActiveListId: (activeListId) => set({ activeListId }),
+
+      requestFocus: (lat, lng, zoom) =>
+        set({
+          focusRequest: { lat, lng, zoom, nonce: Date.now() + Math.random() },
+        }),
+
+      selectPlace: (id, focusCoords) =>
+        set((state) => ({
+          selectedPlaceId: id,
+          inspectorOpen: id ? true : state.inspectorOpen,
+          sheetSnap: id ? 'half' : state.sheetSnap,
+          focusRequest: focusCoords
+            ? {
+                lat: focusCoords.lat,
+                lng: focusCoords.lng,
+                zoom: focusCoords.zoom ?? 14,
+                nonce: Date.now() + Math.random(),
+              }
+            : state.focusRequest,
+        })),
+
+      resetFilters: () =>
+        set({
+          searchQuery: '',
+          categoryGroup: 'ALL',
+          sido: 'ALL',
+          sigungu: 'ALL',
+          collectionFilter: 'ALL',
+          boundsFilter: null,
+          selectedTag: 'ALL',
+          selectedSubCategory: 'ALL',
+          activeListId: 'ALL',
+        }),
+
+      toggleFavorite: (id) =>
+        set((state) => ({
+          favorites: state.favorites.includes(id)
+            ? state.favorites.filter((item) => item !== id)
+            : [...state.favorites, id],
+        })),
+
+      toggleVisited: (id) =>
+        set((state) => {
+          const exists = state.visited.includes(id);
+          const nextDates = { ...state.visitedDates };
+          if (exists) {
+            delete nextDates[id];
+          } else {
+            nextDates[id] = formatTodayDate();
+          }
+          return {
+            visited: exists
+              ? state.visited.filter((item) => item !== id)
+              : [...state.visited, id],
+            visitedDates: nextDates,
+          };
+        }),
+
+      setMemo: (id, memo) =>
+        set((state) => {
+          const next = { ...state.memos };
+          if (memo.trim() === '') {
+            delete next[id];
+          } else {
+            next[id] = memo;
+          }
+          return { memos: next };
+        }),
+    }),
+    {
+      name: 'metro-food-map-user-v1',
+      partialize: (state) => ({
+        favorites: state.favorites,
+        visited: state.visited,
+        visitedDates: state.visitedDates,
+        memos: state.memos,
+        mapTheme: state.mapTheme,
+      }),
+    }
+  )
+);

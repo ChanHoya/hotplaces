@@ -1,0 +1,41 @@
+name: Sync Metro Food Places
+
+on:
+  schedule:
+    - cron: '0 21 * * *' # 06:00 KST daily
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Sync Naver shared list
+        run: npm run sync:places
+
+      - name: Enrich metadata with Kakao Local API (optional)
+        env:
+          KAKAO_REST_API_KEY: ${{ secrets.KAKAO_REST_API_KEY }}
+        run: node scripts/enrich-places.mjs --optional
+
+      - name: Commit updated places.json if changed
+        run: |
+          if git diff --quiet src/data/places.json; then
+            echo "No changes in src/data/places.json"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data/places.json
+          git commit -m "chore: daily sync metro food places"
+          git push
