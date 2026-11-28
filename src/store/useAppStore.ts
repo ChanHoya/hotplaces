@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import {
   CategoryGroup,
+  FoodCuisine,
   MapBounds,
   MapTheme,
   SheetSnap,
@@ -12,7 +13,16 @@ import {
 
 export type CollectionFilter = 'ALL' | 'FAVORITES' | 'VISITED';
 
+export const UNIFIED_THEME_ID = '__unified__';
+
 export const BUILTIN_THEMES: ThemeTabEntry[] = [
+  {
+    id: UNIFIED_THEME_ID,
+    name: '통합 추천 장소',
+    memo: '등록된 전체 테마 통합 (중복 자동 제거)',
+    isBuiltin: true,
+    isStatic: false,
+  },
   {
     id: '7dd3ac3f3d284d7cb2557aa3615bdde7',
     name: '수도권 맛집',
@@ -56,6 +66,7 @@ function formatTodayDate(): string {
 interface AppState {
   searchQuery: string;
   categoryGroup: 'ALL' | CategoryGroup;
+  foodCuisine: 'ALL' | FoodCuisine;
   sido: 'ALL' | string;
   sigungu: 'ALL' | string;
   collectionFilter: CollectionFilter;
@@ -75,6 +86,7 @@ interface AppState {
   selectedTag: 'ALL' | string;
   selectedSubCategory: 'ALL' | string;
   activeListId: 'ALL' | string;
+  hideClosed: boolean;
 
   // Dynamic theme tabs
   activeThemeId: string;
@@ -88,6 +100,7 @@ interface AppState {
 
   setSearchQuery: (q: string) => void;
   setCategoryGroup: (cat: 'ALL' | CategoryGroup) => void;
+  setFoodCuisine: (cuisine: 'ALL' | FoodCuisine) => void;
   setSido: (sido: string) => void;
   setSigungu: (sigungu: string) => void;
   setCollectionFilter: (filter: CollectionFilter) => void;
@@ -103,6 +116,7 @@ interface AppState {
   setSelectedTag: (tag: string) => void;
   setSelectedSubCategory: (sub: string) => void;
   setActiveListId: (listId: string) => void;
+  setHideClosed: (hide: boolean) => void;
   setActiveThemeId: (id: string) => void;
   addCustomTheme: (theme: ThemeTabEntry, activate?: boolean) => void;
   removeCustomTheme: (id: string) => void;
@@ -120,6 +134,7 @@ export const useAppStore = create<AppState>()(
     (set) => ({
       searchQuery: '',
       categoryGroup: 'ALL',
+      foodCuisine: 'ALL',
       sido: 'ALL',
       sigungu: 'ALL',
       collectionFilter: 'ALL',
@@ -138,8 +153,9 @@ export const useAppStore = create<AppState>()(
       selectedTag: 'ALL',
       selectedSubCategory: 'ALL',
       activeListId: 'ALL',
+      hideClosed: true,
 
-      activeThemeId: BUILTIN_THEMES[0].id,
+      activeThemeId: BUILTIN_THEMES[1].id,
       customThemes: [],
 
       favorites: [],
@@ -148,7 +164,13 @@ export const useAppStore = create<AppState>()(
       memos: {},
 
       setSearchQuery: (searchQuery) => set({ searchQuery }),
-      setCategoryGroup: (categoryGroup) => set({ categoryGroup, selectedSubCategory: 'ALL' }),
+      setCategoryGroup: (categoryGroup) =>
+        set((state) => ({
+          categoryGroup,
+          foodCuisine: categoryGroup === 'FOOD' ? state.foodCuisine : 'ALL',
+          selectedSubCategory: 'ALL',
+        })),
+      setFoodCuisine: (foodCuisine) => set({ foodCuisine }),
       setSido: (sido) => set({ sido, sigungu: 'ALL' }),
       setSigungu: (sigungu) => set({ sigungu }),
       setCollectionFilter: (collectionFilter) => set({ collectionFilter }),
@@ -166,7 +188,9 @@ export const useAppStore = create<AppState>()(
               ? state.sheetSnap === 'closed'
                 ? 'half'
                 : state.sheetSnap
-              : studioMode === 'event-course' || studioMode === 'event-stamp'
+              : studioMode === 'event-course' ||
+                  studioMode === 'event-stamp' ||
+                  studioMode === 'event-audit'
                 ? 'closed'
                 : state.sheetSnap,
           collectionFilter:
@@ -183,6 +207,7 @@ export const useAppStore = create<AppState>()(
       setSelectedTag: (selectedTag) => set({ selectedTag }),
       setSelectedSubCategory: (selectedSubCategory) => set({ selectedSubCategory }),
       setActiveListId: (activeListId) => set({ activeListId }),
+      setHideClosed: (hideClosed) => set({ hideClosed }),
       setActiveThemeId: (activeThemeId) => set({ activeThemeId }),
 
       addCustomTheme: (theme, activate = true) =>
@@ -206,7 +231,7 @@ export const useAppStore = create<AppState>()(
           const nextCustom = state.customThemes.filter((t) => t.id !== id);
           return {
             customThemes: nextCustom,
-            activeThemeId: state.activeThemeId === id ? BUILTIN_THEMES[0].id : state.activeThemeId,
+            activeThemeId: state.activeThemeId === id ? BUILTIN_THEMES[1].id : state.activeThemeId,
           };
         }),
 
@@ -235,6 +260,7 @@ export const useAppStore = create<AppState>()(
         set({
           searchQuery: '',
           categoryGroup: 'ALL',
+          foodCuisine: 'ALL',
           sido: 'ALL',
           sigungu: 'ALL',
           collectionFilter: 'ALL',
@@ -288,6 +314,7 @@ export const useAppStore = create<AppState>()(
         memos: state.memos,
         mapTheme: state.mapTheme,
         customThemes: state.customThemes,
+        hideClosed: state.hideClosed,
       }),
     }
   )

@@ -1,9 +1,14 @@
 'use client';
 
 import { Bookmark, CheckCircle2, RotateCcw } from 'lucide-react';
-import { CATEGORY_FILTER_OPTIONS, getCategoryMeta } from '@/lib/categories';
+import {
+  CATEGORY_FILTER_OPTIONS,
+  classifyFoodCuisine,
+  FOOD_CUISINE_OPTIONS,
+  getCategoryMeta,
+} from '@/lib/categories';
 import { CollectionFilter, useAppStore } from '@/store/useAppStore';
-import { CategoryGroup, Place, SortOption } from '@/types/place';
+import { CategoryGroup, FoodCuisine, Place, SortOption } from '@/types/place';
 
 interface FilterBarProps {
   allPlaces: Place[];
@@ -18,6 +23,7 @@ export default function FilterBar({
 }: FilterBarProps) {
   const {
     categoryGroup,
+    foodCuisine,
     sido,
     sigungu,
     collectionFilter,
@@ -31,6 +37,7 @@ export default function FilterBar({
     favorites,
     visited,
     setCategoryGroup,
+    setFoodCuisine,
     setSido,
     setSigungu,
     setCollectionFilter,
@@ -47,6 +54,13 @@ export default function FilterBar({
     TRAVEL: 0,
     OTHER: 0,
   };
+  const cuisineCounts: Record<'ALL' | FoodCuisine, number> = {
+    ALL: 0,
+    KOREAN: 0,
+    CHINESE: 0,
+    JAPANESE: 0,
+    OTHER: 0,
+  };
   const sidoMap = new Map<string, number>();
   const sigunguMap = new Map<string, number>();
   const tagMap = new Map<string, number>();
@@ -54,6 +68,11 @@ export default function FilterBar({
 
   for (const p of allPlaces) {
     categoryCounts[p.categoryGroup] += 1;
+    if (p.categoryGroup === 'FOOD') {
+      cuisineCounts.ALL += 1;
+      const c = classifyFoodCuisine(p);
+      if (c) cuisineCounts[c] += 1;
+    }
     sidoMap.set(p.sido, (sidoMap.get(p.sido) || 0) + 1);
     if (sido === 'ALL' || p.sido === sido) {
       sigunguMap.set(p.sigungu, (sigunguMap.get(p.sigungu) || 0) + 1);
@@ -73,6 +92,7 @@ export default function FilterBar({
 
   const hasActiveFilter =
     categoryGroup !== 'ALL' ||
+    foodCuisine !== 'ALL' ||
     sido !== 'ALL' ||
     sigungu !== 'ALL' ||
     collectionFilter !== 'ALL' ||
@@ -85,82 +105,122 @@ export default function FilterBar({
   const favCount = mounted ? favorites.length : 0;
   const visitedCount = mounted ? visited.length : 0;
 
+  const renderCuisineRow = (compact = false) => {
+    if (categoryGroup !== 'FOOD') return null;
+    return (
+      <div
+        className={`pointer-events-auto no-scrollbar flex items-center gap-1 overflow-x-auto ${
+          compact
+            ? 'pb-0.5'
+            : 'rounded-xl border border-[#2D2D35] bg-[#18181C]/95 p-1 shadow-xl backdrop-blur'
+        }`}
+      >
+        {FOOD_CUISINE_OPTIONS.map((opt) => {
+          const active = foodCuisine === opt.value;
+          return (
+            <button
+              key={opt.value}
+              type="button"
+              onClick={() => setFoodCuisine(opt.value)}
+              className={`inline-flex shrink-0 items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${
+                active
+                  ? 'bg-[#C5F955] text-[#111113]'
+                  : compact
+                    ? 'border border-[#27272F] bg-[#121215] text-[#D4D4D8] hover:border-[#C5F955]/60'
+                    : 'text-[#D4D4D8] hover:bg-[#25252C] hover:text-white'
+              }`}
+            >
+              <span>{opt.label}</span>
+              <span className={`font-mono text-[10px] ${active ? 'text-[#111113]/80' : 'text-[#A1A1AA]'}`}>
+                {cuisineCounts[opt.value]}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    );
+  };
+
   if (variant === 'floating') {
     return (
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        {/* Category pills */}
-        <div className="pointer-events-auto no-scrollbar flex items-center gap-1 overflow-x-auto rounded-xl border border-[#2D2D35] bg-[#18181C]/95 p-1 shadow-xl backdrop-blur">
-          {CATEGORY_FILTER_OPTIONS.map((opt) => {
-            const active = categoryGroup === opt.value;
-            const dotColor = opt.value !== 'ALL' ? getCategoryMeta(opt.value).color : '#C5F955';
-            return (
-              <button
-                key={opt.value}
-                type="button"
-                onClick={() => setCategoryGroup(opt.value)}
-                className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
-                  active
-                    ? 'bg-[#C5F955] text-[#111113]'
-                    : 'text-[#D4D4D8] hover:bg-[#25252C] hover:text-white'
-                }`}
-              >
-                {opt.value !== 'ALL' && (
-                  <span
-                    className="h-2 w-2 rounded-full"
-                    style={{ backgroundColor: active ? '#111113' : dotColor }}
-                  />
-                )}
-                <span>{opt.label}</span>
-                <span className={`text-[11px] font-mono-num ${active ? 'text-[#111113]/80' : 'text-[#A1A1AA]'}`}>
-                  {categoryCounts[opt.value]}
-                </span>
-              </button>
-            );
-          })}
-        </div>
+      <div className="space-y-1.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          {/* Category pills */}
+          <div className="pointer-events-auto no-scrollbar flex items-center gap-1 overflow-x-auto rounded-xl border border-[#2D2D35] bg-[#18181C]/95 p-1 shadow-xl backdrop-blur">
+            {CATEGORY_FILTER_OPTIONS.map((opt) => {
+              const active = categoryGroup === opt.value;
+              const dotColor = opt.value !== 'ALL' ? getCategoryMeta(opt.value).color : '#C5F955';
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => setCategoryGroup(opt.value)}
+                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
+                    active
+                      ? 'bg-[#C5F955] text-[#111113]'
+                      : 'text-[#D4D4D8] hover:bg-[#25252C] hover:text-white'
+                  }`}
+                >
+                  {opt.value !== 'ALL' && (
+                    <span
+                      className="h-2 w-2 rounded-full"
+                      style={{ backgroundColor: active ? '#111113' : dotColor }}
+                    />
+                  )}
+                  <span>{opt.label}</span>
+                  <span className={`text-[11px] font-mono-num ${active ? 'text-[#111113]/80' : 'text-[#A1A1AA]'}`}>
+                    {categoryCounts[opt.value]}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
 
-        {/* Region selectors */}
-        <div className="pointer-events-auto flex items-center gap-1.5">
-          <select
-            value={sido}
-            onChange={(e) => setSido(e.target.value)}
-            aria-label="광역 지역 선택"
-            className="h-9 rounded-xl border border-[#2D2D35] bg-[#18181C]/95 px-2.5 text-xs font-semibold text-[#F4F4F5] shadow-xl outline-none backdrop-blur focus:border-[#C5F955]"
-          >
-            <option value="ALL" className="bg-[#18181C]">권역 전체 ({allPlaces.length})</option>
-            {sidoOptions.map(([name, count]) => (
-              <option key={name} value={name} className="bg-[#18181C]">
-                {name} ({count})
-              </option>
-            ))}
-          </select>
-
-          <select
-            value={sigungu}
-            onChange={(e) => setSigungu(e.target.value)}
-            aria-label="시군구 선택"
-            className="h-9 max-w-[140px] rounded-xl border border-[#2D2D35] bg-[#18181C]/95 px-2.5 text-xs font-semibold text-[#F4F4F5] shadow-xl outline-none backdrop-blur focus:border-[#C5F955]"
-          >
-            <option value="ALL" className="bg-[#18181C]">시·군·구 전체</option>
-            {sigunguOptions.map(([name, count]) => (
-              <option key={name} value={name} className="bg-[#18181C]">
-                {name} ({count})
-              </option>
-            ))}
-          </select>
-
-          {hasActiveFilter && (
-            <button
-              type="button"
-              onClick={resetFilters}
-              title="필터 초기화"
-              className="inline-flex h-9 items-center gap-1 rounded-xl border border-[#2D2D35] bg-[#18181C]/95 px-2.5 text-xs font-semibold text-[#D4D4D8] shadow-xl backdrop-blur hover:border-[#C5F955] hover:text-[#C5F955]"
+          {/* Region selectors */}
+          <div className="pointer-events-auto flex items-center gap-1.5">
+            <select
+              value={sido}
+              onChange={(e) => setSido(e.target.value)}
+              aria-label="광역 지역 선택"
+              className="h-9 rounded-xl border border-[#2D2D35] bg-[#18181C]/95 px-2.5 text-xs font-semibold text-[#F4F4F5] shadow-xl outline-none backdrop-blur focus:border-[#C5F955]"
             >
-              <RotateCcw className="h-3.5 w-3.5" />
-              초기화
-            </button>
-          )}
+              <option value="ALL" className="bg-[#18181C]">권역 전체 ({allPlaces.length})</option>
+              {sidoOptions.map(([name, count]) => (
+                <option key={name} value={name} className="bg-[#18181C]">
+                  {name} ({count})
+                </option>
+              ))}
+            </select>
+
+            <select
+              value={sigungu}
+              onChange={(e) => setSigungu(e.target.value)}
+              aria-label="시군구 선택"
+              className="h-9 max-w-[140px] rounded-xl border border-[#2D2D35] bg-[#18181C]/95 px-2.5 text-xs font-semibold text-[#F4F4F5] shadow-xl outline-none backdrop-blur focus:border-[#C5F955]"
+            >
+              <option value="ALL" className="bg-[#18181C]">시·군·구 전체</option>
+              {sigunguOptions.map(([name, count]) => (
+                <option key={name} value={name} className="bg-[#18181C]">
+                  {name} ({count})
+                </option>
+              ))}
+            </select>
+
+            {hasActiveFilter && (
+              <button
+                type="button"
+                onClick={resetFilters}
+                title="필터 초기화"
+                className="inline-flex h-9 items-center gap-1 rounded-xl border border-[#2D2D35] bg-[#18181C]/95 px-2.5 text-xs font-semibold text-[#D4D4D8] shadow-xl backdrop-blur hover:border-[#C5F955] hover:text-[#C5F955]"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                초기화
+              </button>
+            )}
+          </div>
         </div>
+
+        {categoryGroup === 'FOOD' && <div className="inline-flex max-w-full">{renderCuisineRow(false)}</div>}
       </div>
     );
   }
@@ -169,36 +229,42 @@ export default function FilterBar({
     <div className="space-y-2">
       {/* Category chips on mobile drawer */}
       {variant === 'mobile' && (
-        <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5">
-          {CATEGORY_FILTER_OPTIONS.map((opt) => {
-            const active = categoryGroup === opt.value;
-            const dotColor = opt.value !== 'ALL' ? getCategoryMeta(opt.value).color : '#C5F955';
-            return (
-              <button
-                key={opt.value}
-                type="button"
-                onClick={() => setCategoryGroup(opt.value)}
-                className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${
-                  active
-                    ? 'border-[#C5F955] bg-[#C5F955] text-[#111113]'
-                    : 'border-[#27272F] bg-[#121215] text-[#D4D4D8] hover:border-[#3A3A46]'
-                }`}
-              >
-                {opt.value !== 'ALL' && (
-                  <span
-                    className="h-2 w-2 rounded-full"
-                    style={{ backgroundColor: active ? '#111113' : dotColor }}
-                  />
-                )}
-                <span>{opt.label}</span>
-                <span className={`text-[11px] font-mono-num ${active ? 'text-[#111113]/80' : 'text-[#A1A1AA]'}`}>
-                  {categoryCounts[opt.value]}
-                </span>
-              </button>
-            );
-          })}
-        </div>
+        <>
+          <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5">
+            {CATEGORY_FILTER_OPTIONS.map((opt) => {
+              const active = categoryGroup === opt.value;
+              const dotColor = opt.value !== 'ALL' ? getCategoryMeta(opt.value).color : '#C5F955';
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => setCategoryGroup(opt.value)}
+                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${
+                    active
+                      ? 'border-[#C5F955] bg-[#C5F955] text-[#111113]'
+                      : 'border-[#27272F] bg-[#121215] text-[#D4D4D8] hover:border-[#3A3A46]'
+                  }`}
+                >
+                  {opt.value !== 'ALL' && (
+                    <span
+                      className="h-2 w-2 rounded-full"
+                      style={{ backgroundColor: active ? '#111113' : dotColor }}
+                    />
+                  )}
+                  <span>{opt.label}</span>
+                  <span className={`text-[11px] font-mono-num ${active ? 'text-[#111113]/80' : 'text-[#A1A1AA]'}`}>
+                    {categoryCounts[opt.value]}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          {renderCuisineRow(true)}
+        </>
       )}
+
+      {/* Cuisine chips inside desktop inspector when FOOD is active */}
+      {variant === 'inspector' && renderCuisineRow(true)}
 
       {/* Curation tag chips */}
       {tagOptions.length > 0 && (

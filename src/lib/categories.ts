@@ -1,4 +1,4 @@
-import { CategoryGroup } from '@/types/place';
+import { AuditRecord, CategoryGroup, FoodCuisine, Place } from '@/types/place';
 
 export interface CategoryMeta {
   group: CategoryGroup;
@@ -51,6 +51,67 @@ export const CATEGORY_FILTER_OPTIONS: Array<{ value: 'ALL' | CategoryGroup; labe
   { value: 'TRAVEL', label: '여행' },
   { value: 'OTHER', label: '기타' },
 ];
+
+export const FOOD_CUISINE_OPTIONS: Array<{ value: 'ALL' | FoodCuisine; label: string }> = [
+  { value: 'ALL', label: '음식점 전체' },
+  { value: 'KOREAN', label: '한식' },
+  { value: 'CHINESE', label: '중식' },
+  { value: 'JAPANESE', label: '일식' },
+  { value: 'OTHER', label: '기타' },
+];
+
+const FOOD_CUISINE_LABELS: Record<FoodCuisine, string> = {
+  KOREAN: '한식',
+  CHINESE: '중식',
+  JAPANESE: '일식',
+  OTHER: '기타',
+};
+
+export function getFoodCuisineLabel(cuisine: FoodCuisine): string {
+  return FOOD_CUISINE_LABELS[cuisine];
+}
+
+export function resolvePlaceAudit(
+  place: Pick<Place, 'naverSid' | 'available' | 'mismatchDetails'>,
+  auditRecords?: Record<string, AuditRecord>
+): AuditRecord | null {
+  const saved = auditRecords?.[place.naverSid];
+  if (saved) return saved;
+  if (place.available === false || place.mismatchDetails?.includes('UNAVAILABLE')) {
+    return {
+      status: 'CLOSED',
+      reason: '네이버 즐겨찾기 폐업/삭제 표시',
+      checkedAt: '',
+    };
+  }
+  return null;
+}
+
+export function classifyFoodCuisine(
+  place: Pick<Place, 'categoryGroup' | 'cidPath' | 'subCategory' | 'name'>
+): FoodCuisine | null {
+  if (place.categoryGroup !== 'FOOD') return null;
+
+  const cidSet = new Set(place.cidPath || []);
+  if (cidSet.has('220037') || cidSet.has('220048') || cidSet.has('220049')) {
+    return 'KOREAN';
+  }
+  if (cidSet.has('220039')) return 'CHINESE';
+  if (cidSet.has('220038')) return 'JAPANESE';
+
+  const text = `${place.subCategory || ''} ${place.name || ''}`;
+  if (/중식|중국|짜장|짬뽕|마라|딤섬|양꼬치|훠궈|중화|탕수육|반점/.test(text)) {
+    return 'CHINESE';
+  }
+  if (/일식|초밥|스시|라멘|돈까스|돈가스|소바|우동|이자카야|사시미|텐동|카츠|오마카세|규카츠|덮밥|모츠나베/.test(text)) {
+    return 'JAPANESE';
+  }
+  if (/한식|국수|국밥|냉면|찌개|전골|고기|삼겹|갈비|순두부|설렁탕|감자탕|해장국|백반|한정식|삼계탕|보쌈|족발|칼국수|만두|막국수|부대찌개|매운탕|추어탕|장어|생선|회|해물|조개|닭갈비|찜닭|분식|떡볶이|순대|곰탕|비빔밥|두부|오리|곱창|막창|닭볶음|쌈밥|청국장|된장|김치|주꾸미|낙지|아귀|게장|물회|파전|정식|치킨|통닭/.test(text)) {
+    return 'KOREAN';
+  }
+
+  return 'OTHER';
+}
 
 export function getCategoryMeta(group: CategoryGroup): CategoryMeta {
   return CATEGORY_META[group] ?? CATEGORY_META.OTHER;

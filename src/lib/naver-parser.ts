@@ -133,6 +133,10 @@ interface RawBookmark {
   px?: number;
   py?: number;
   available?: boolean;
+  bookmarkMismatchInfo?: {
+    isMatched?: boolean;
+    details?: unknown[];
+  };
   creationTime?: number;
   useTime?: number;
   lastUpdateTime?: number;
@@ -192,6 +196,9 @@ export function normalizeNaverBookmarkPayload(
     sidoCounts[sido] = (sidoCounts[sido] || 0) + 1;
 
     const tags = buildCurationTags({ name, address, categoryGroup, folderName });
+    const mismatchDetails = Array.isArray(b.bookmarkMismatchInfo?.details)
+      ? b.bookmarkMismatchInfo.details.map(String).filter(Boolean)
+      : undefined;
 
     const place: Place = {
       id: String(b.bookmarkId ?? sid),
@@ -219,6 +226,9 @@ export function normalizeNaverBookmarkPayload(
       listName: folderName,
     };
 
+    if (mismatchDetails && mismatchDetails.length > 0) {
+      place.mismatchDetails = mismatchDetails;
+    }
     if (tags.length > 0) {
       place.curation = { tags };
     }
@@ -272,4 +282,99 @@ export function getDatasetViewport(places: Place[]): { lat: number; lng: number;
   else zoom = 11;
 
   return { lat, lng, zoom };
+}
+
+function normalizeFuzzyName(name: string): string {
+  return (name || '').toLowerCase().replace(/[\s()[\]·\-_&]/g, '');
+}
+
+export function buildUnifiedDataset(
+  entries: Array<{ themeName: string; dataset: PlacesDataset }>
+): PlacesDataset {
+  const bySid = new Map<string, Place>();
+  const fuzzyToSid = new Map<string, string>();
+  let totalRawCount = 0;
+
+  for (const { themeName, dataset } of entries) {
+    for (const p of dataset.places) {
+      totalRawCount += 1;
+      const fuzzyKey = `${normalizeFuzzyName(p.name)}@${p.lat.toFixed(3)},${p.lng.toFixed(3)}`;
+      const existingSid = bySid.has(p.naverSid) ? p.naverSid : fuzzyToSid.get(fuzzyKey);
+
+      if (existingSid) {
+        const existing = bySid.get(existingSid)!;
+        const mergedTags = Array.from(
+          new Set([...(existing.curation?.tags || []), ...(p.curation?.tags || [])])
+        );
+        const mergedThemes = Array.from(
+          new Set([...(existing.sourceThemes || []), themeName])
+        );
+        const mergedMismatch = Array.from(
+          new Set([...(existing.mismatchDetails || []), ...(p.mismatchDetails || [])])
+        );
+
+        const merged: Place = {
+          ...existing,
+          available: existing.available && p.available,
+          subCategory: existing.subCategory || p.subCategory,
+          phone: existing.phone || p.phone,
+          cidPath: existing.cidPath.length >= p.cidPath.length ? existing.cidPath : p.cidPath,
+          updatedAt: Math.max(existing.updatedAt, p.updatedAt),
+          links: {
+            ...existing.links,
+            kakaoPlaceUrl: existing.links.kakaoPlaceUrl || p.links.kakaoPlaceUrl,
+          },
+          sourceThemes: mergedThemes,
+        };
+        if (mergedTags.length > 0) {
+          merged.curation = { ...existing.curation, tags: mergedTags };
+        }
+        if (mergedMismatch.length > 0) {
+          merged.mismatchDetails = mergedMismatch;
+        }
+        bySid.set(existingSid, merged);
+      } else {
+        const cloned: Place = {
+          ...p,
+          links: { ...p.links },
+          curation: p.curation ? { ...p.curation, tags: [...(p.curation.tags || [])] } : undefined,
+          mismatchDetails: p.mismatchDetails ? [...p.mismatchDetails] : undefined,
+          sourceThemes: [themeName],
+        };
+        bySid.set(p.naverSid, cloned);
+        fuzzyToSid.set(fuzzyKey, p.naverSid);
+      }
+    }
+  }
+
+  const places = Array.from(bySid.values());
+  const categoryGroupCounts: Record<CategoryGroup, number> = {
+    FOOD: 0,
+    CAFE: 0,
+    TRAVEL: 0,
+    OTHER: 0,
+  };
+  const sidoCounts: Record<string, number> = {};
+
+  for (const p of places) {
+    categoryGroupCounts[p.categoryGroup] += 1;
+    sidoCounts[p.sido] = (sidoCounts[p.sido] || 0) + 1;
+  }
+
+  const duplicateRemovedCount = Math.max(0, totalRawCount - places.length);
+
+  return {
+    meta: {
+      folderName: '통합 추천 장소',
+      author: '',
+      shareId: '__unified__',
+      syncedAt: new Date().toISOString(),
+      totalCount: places.length,
+      categoryGroupCounts,
+      sidoCounts,
+      duplicateRemovedCount,
+      memo: `전체 ${entries.length}개 테마 통합 · 중복 ${duplicateRemovedCount}곳 자동 제외`,
+    },
+    places,
+  };
 }

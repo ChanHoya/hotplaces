@@ -3,7 +3,7 @@
 import { ChevronDown, ChevronUp, List, X } from 'lucide-react';
 import { useRef } from 'react';
 import { useAppStore } from '@/store/useAppStore';
-import { Place, SheetSnap } from '@/types/place';
+import { AuditRecord, Place, SheetSnap } from '@/types/place';
 import PlaceDetail from './PlaceDetail';
 import PlaceList, { PlaceWithDistance } from './PlaceList';
 
@@ -13,6 +13,8 @@ interface MobileBottomSheetProps {
   selectedPlace: Place | null;
   mounted: boolean;
   shareThemeId?: string;
+  auditRecords?: Record<string, AuditRecord>;
+  onManualAudit?: (place: Place, status: 'OPEN' | 'CLOSED') => Promise<void>;
   onToast: (message: string) => void;
 }
 
@@ -27,6 +29,8 @@ export default function MobileBottomSheet({
   selectedPlace,
   mounted,
   shareThemeId,
+  auditRecords,
+  onManualAudit,
   onToast,
 }: MobileBottomSheetProps) {
   const { sheetSnap, setSheetSnap, selectPlace } = useAppStore();
@@ -136,12 +140,14 @@ export default function MobileBottomSheet({
             allPlaces={allPlaces}
             mounted={mounted}
             shareThemeId={shareThemeId}
+            auditRecords={auditRecords}
+            onManualAudit={onManualAudit}
             onClose={() => selectPlace(null)}
             onToast={onToast}
           />
         ) : (
           <div className="p-3 pb-8">
-            <PlaceList items={items} mounted={mounted} />
+            <PlaceList items={items} mounted={mounted} auditRecords={auditRecords} />
           </div>
         )}
       </div>

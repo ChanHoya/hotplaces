@@ -12,21 +12,29 @@ import {
   Navigation,
   Phone,
   Share2,
+  ShieldAlert,
   Sparkles,
   X,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { getCategoryMeta } from '@/lib/categories';
+import {
+  classifyFoodCuisine,
+  getCategoryMeta,
+  getFoodCuisineLabel,
+  resolvePlaceAudit,
+} from '@/lib/categories';
 import { formatDistance, getDistanceKm, getNearbyCompanionPlaces } from '@/lib/geo';
 import { shareViaKakao } from '@/lib/kakao-share';
 import { useAppStore } from '@/store/useAppStore';
-import { Place } from '@/types/place';
+import { AuditRecord, Place } from '@/types/place';
 
 interface PlaceDetailProps {
   place: Place;
   allPlaces: Place[];
   mounted: boolean;
   shareThemeId?: string;
+  auditRecords?: Record<string, AuditRecord>;
+  onManualAudit?: (place: Place, status: 'OPEN' | 'CLOSED') => Promise<void>;
   onClose: () => void;
   onToast: (message: string) => void;
 }
@@ -36,6 +44,8 @@ export default function PlaceDetail({
   allPlaces,
   mounted,
   shareThemeId,
+  auditRecords,
+  onManualAudit,
   onClose,
   onToast,
 }: PlaceDetailProps) {
@@ -52,8 +62,15 @@ export default function PlaceDetail({
   } = useAppStore();
 
   const [copiedAddr, setCopiedAddr] = useState(false);
+  const [auditingManual, setAuditingManual] = useState(false);
 
   const meta = getCategoryMeta(place.categoryGroup);
+  const cuisine = place.categoryGroup === 'FOOD' ? classifyFoodCuisine(place) : null;
+  const categoryLabel =
+    place.subCategory || (cuisine ? `음식점 · ${getFoodCuisineLabel(cuisine)}` : place.category);
+  const auditRecord = resolvePlaceAudit(place, auditRecords);
+  const isClosed = auditRecord?.status === 'CLOSED';
+  const sourceThemes = place.sourceThemes || [];
   const isFavorite = mounted && favorites.includes(place.id);
   const isVisited = mounted && visited.includes(place.id);
   const visitedDate = mounted ? visitedDates[place.id] : undefined;
@@ -185,8 +202,13 @@ export default function PlaceDetail({
                 borderColor: meta.borderColor,
               }}
             >
-              {place.subCategory || place.category}
+              {categoryLabel}
             </span>
+            {isClosed && (
+              <span className="inline-flex items-center rounded-md border border-red-500/40 bg-red-500/15 px-2 py-0.5 text-[11px] font-bold text-red-300">
+                폐업·미존재 의심
+              </span>
+            )}
             <span className="text-xs font-medium text-[#A1A1AA]">
               {place.sido} · {place.sigungu}
             </span>
@@ -197,7 +219,23 @@ export default function PlaceDetail({
             )}
           </div>
 
-          <h2 className="mt-2 text-lg font-bold leading-snug text-white">{place.name}</h2>
+          <h2 className={`mt-2 text-lg font-bold leading-snug ${isClosed ? 'text-[#A1A1AA] line-through' : 'text-white'}`}>
+            {place.name}
+          </h2>
+
+          {sourceThemes.length > 0 && (
+            <div className="mt-2 flex flex-wrap items-center gap-1">
+              <span className="text-[10px] font-semibold text-[#71717A]">수록 테마:</span>
+              {sourceThemes.map((tName) => (
+                <span
+                  key={tName}
+                  className="rounded-md border border-[#C5F955]/30 bg-[#C5F955]/10 px-1.5 py-0.5 text-[10px] font-semibold text-[#C5F955]"
+                >
+                  {tName}
+                </span>
+              ))}
+            </div>
+          )}
 
           {tags.length > 0 && (
             <div className="mt-2 flex flex-wrap gap-1">
@@ -209,6 +247,36 @@ export default function PlaceDetail({
                   {tag}
                 </span>
               ))}
+            </div>
+          )}
+
+          {(auditRecord || onManualAudit) && (
+            <div className="mt-2.5 flex items-center justify-between gap-2 rounded-lg border border-[#24242C] bg-[#18181D] px-2.5 py-2 text-[11px]">
+              <span className={isClosed ? 'text-red-300' : 'text-[#A1A1AA]'}>
+                {auditRecord ? auditRecord.reason : '영업 상태 미점검'}
+              </span>
+              {onManualAudit && (
+                <button
+                  type="button"
+                  disabled={auditingManual}
+                  onClick={async () => {
+                    setAuditingManual(true);
+                    try {
+                      await onManualAudit(place, isClosed ? 'OPEN' : 'CLOSED');
+                    } finally {
+                      setAuditingManual(false);
+                    }
+                  }}
+                  className={`inline-flex shrink-0 items-center gap-1 rounded-md border px-2 py-1 text-[10px] font-bold transition ${
+                    isClosed
+                      ? 'border-[#C5F955]/45 bg-[#C5F955]/15 text-[#C5F955] hover:bg-[#C5F955]/25'
+                      : 'border-[#2D2D35] bg-[#121215] text-[#FBBF24] hover:border-[#FBBF24]'
+                  }`}
+                >
+                  <ShieldAlert className="h-3 w-3" />
+                  {isClosed ? '정상 복구' : '폐업 신고'}
+                </button>
+              )}
             </div>
           )}
 

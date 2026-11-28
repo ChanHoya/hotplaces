@@ -2,8 +2,9 @@
 
 import { RotateCcw, SearchX } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { resolvePlaceAudit } from '@/lib/categories';
 import { useAppStore } from '@/store/useAppStore';
-import { Place } from '@/types/place';
+import { AuditRecord, Place } from '@/types/place';
 import PlaceCard from './PlaceCard';
 
 export interface PlaceWithDistance {
@@ -14,11 +15,12 @@ export interface PlaceWithDistance {
 interface PlaceListProps {
   items: PlaceWithDistance[];
   mounted: boolean;
+  auditRecords?: Record<string, AuditRecord>;
 }
 
 const PAGE_SIZE = 50;
 
-export default function PlaceList({ items, mounted }: PlaceListProps) {
+export default function PlaceList({ items, mounted, auditRecords }: PlaceListProps) {
   const {
     selectedPlaceId,
     favorites,
@@ -88,6 +90,7 @@ export default function PlaceList({ items, mounted }: PlaceListProps) {
           isFavorite={mounted && favorites.includes(place.id)}
           isVisited={mounted && visited.includes(place.id)}
           hasMemo={mounted && Boolean(memos[place.id])}
+          auditRecord={resolvePlaceAudit(place, auditRecords)}
           onSelect={() => selectPlace(place.id, { lat: place.lat, lng: place.lng, zoom: 14 })}
           onHoverChange={(hovering) => setHoveredPlaceId(hovering ? place.id : null)}
         />

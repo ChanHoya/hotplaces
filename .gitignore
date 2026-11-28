@@ -36,6 +36,8 @@ yarn-error.log*
 # vercel
 .vercel
 .local-themes.json
+.local-audit.json
+.local-audit.json
 
 # typescript
 *.tsbuildinfo

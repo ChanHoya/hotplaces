@@ -1,9 +1,9 @@
 'use client';
 
 import { Bookmark, CheckCircle2, MapPin, StickyNote } from 'lucide-react';
-import { getCategoryMeta } from '@/lib/categories';
+import { classifyFoodCuisine, getCategoryMeta, getFoodCuisineLabel } from '@/lib/categories';
 import { formatDistance } from '@/lib/geo';
-import { Place } from '@/types/place';
+import { AuditRecord, Place } from '@/types/place';
 
 interface PlaceCardProps {
   place: Place;
@@ -12,6 +12,7 @@ interface PlaceCardProps {
   isFavorite: boolean;
   isVisited: boolean;
   hasMemo: boolean;
+  auditRecord?: AuditRecord | null;
   onSelect: () => void;
   onHoverChange: (hovering: boolean) => void;
 }
@@ -23,11 +24,16 @@ export default function PlaceCard({
   isFavorite,
   isVisited,
   hasMemo,
+  auditRecord,
   onSelect,
   onHoverChange,
 }: PlaceCardProps) {
   const meta = getCategoryMeta(place.categoryGroup);
   const tags = place.curation?.tags?.slice(0, 2) || [];
+  const cuisine = place.categoryGroup === 'FOOD' ? classifyFoodCuisine(place) : null;
+  const badgeText =
+    place.subCategory || (cuisine ? `음식점 · ${getFoodCuisineLabel(cuisine)}` : place.category);
+  const isClosed = auditRecord?.status === 'CLOSED';
 
   return (
     <button
@@ -52,8 +58,13 @@ export default function PlaceCard({
                 borderColor: meta.borderColor,
               }}
             >
-              {place.subCategory || place.category}
+              {badgeText}
             </span>
+            {isClosed && (
+              <span className="inline-flex items-center rounded-md border border-red-500/40 bg-red-500/15 px-1.5 py-0.5 text-[10px] font-bold text-red-300">
+                폐업 의심
+              </span>
+            )}
             <span className="text-[11px] font-medium text-[#A1A1AA]">
               {place.sido} {place.sigungu}
             </span>
@@ -64,7 +75,11 @@ export default function PlaceCard({
             )}
           </div>
 
-          <h3 className="mt-1.5 truncate text-sm font-bold text-[#F4F4F5] group-hover:text-[#C5F955]">
+          <h3
+            className={`mt-1.5 truncate text-sm font-bold group-hover:text-[#C5F955] ${
+              isClosed ? 'text-[#A1A1AA] line-through' : 'text-[#F4F4F5]'
+            }`}
+          >
             {place.name}
           </h3>
 

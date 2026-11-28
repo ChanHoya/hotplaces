@@ -13,24 +13,34 @@ import {
   PanelRightOpen,
   RefreshCw,
   Search,
+  ShieldAlert,
   SlidersHorizontal,
   Sun,
   X,
 } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { classifyFoodCuisine, resolvePlaceAudit } from '@/lib/categories';
 import { getDistanceKm, getNearbyCompanionPlaces, isWithinBounds } from '@/lib/geo';
-import { getDatasetViewport } from '@/lib/naver-parser';
-import { BUILTIN_THEMES, CollectionFilter, useAppStore } from '@/store/useAppStore';
+import { buildUnifiedDataset, getDatasetViewport } from '@/lib/naver-parser';
 import {
+  BUILTIN_THEMES,
+  CollectionFilter,
+  UNIFIED_THEME_ID,
+  useAppStore,
+} from '@/store/useAppStore';
+import {
+  AuditRecord,
   CategoryGroup,
   CourseRoute,
+  FoodCuisine,
   Place,
   PlacesDataset,
   StudioMode,
   ThemeTabEntry,
 } from '@/types/place';
 import AddThemeModal from './AddThemeModal';
+import EventAuditPanel from './EventAuditPanel';
 import EventCoursePanel from './EventCoursePanel';
 import EventStampPanel from './EventStampPanel';
 import FilterBar from './FilterBar';
@@ -44,6 +54,7 @@ interface FoodMapAppProps {
 }
 
 const VALID_CAT_GROUPS = new Set<CategoryGroup>(['FOOD', 'CAFE', 'TRAVEL', 'OTHER']);
+const VALID_CUISINES = new Set<FoodCuisine>(['KOREAN', 'CHINESE', 'JAPANESE', 'OTHER']);
 const emptySubscribe = () => () => {};
 
 function pickCourseCandidate(
@@ -81,6 +92,7 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
     [dataset.meta.shareId]: dataset,
   }));
   const [serverThemes, setServerThemes] = useState<ThemeTabEntry[]>([]);
+  const [auditRecords, setAuditRecords] = useState<Record<string, AuditRecord>>({});
   const [themeLoading, setThemeLoading] = useState(false);
   const [themeError, setThemeError] = useState<string | null>(null);
   const lastThemesSyncRef = useRef<number>(0);
@@ -91,6 +103,7 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
   const {
     searchQuery,
     categoryGroup,
+    foodCuisine,
     sido,
     sigungu,
     collectionFilter,
@@ -104,12 +117,14 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
     selectedTag,
     selectedSubCategory,
     activeListId,
+    hideClosed,
     activeThemeId,
     customThemes,
     favorites,
     visited,
     setSearchQuery,
     setCategoryGroup,
+    setFoodCuisine,
     setSido,
     setSigungu,
     setCollectionFilter,
@@ -140,8 +155,8 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
     };
   }, []);
 
-  const allThemes: ThemeTabEntry[] = useMemo(() => {
-    const merged: ThemeTabEntry[] = [...BUILTIN_THEMES];
+  const nonUnifiedThemes: ThemeTabEntry[] = useMemo(() => {
+    const merged: ThemeTabEntry[] = BUILTIN_THEMES.filter((t) => t.id !== UNIFIED_THEME_ID);
     const seen = new Set(merged.map((t) => t.id));
 
     for (const t of serverThemes) {
@@ -158,8 +173,22 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
         }
       }
     }
+    return merged;
+  }, [mounted, serverThemes, customThemes]);
 
-    return merged.map((t) => {
+  const unifiedDataset = useMemo(() => {
+    const entries = nonUnifiedThemes
+      .filter((t) => Boolean(loadedDatasets[t.id]))
+      .map((t) => ({
+        themeName: loadedDatasets[t.id].meta.folderName || t.name,
+        dataset: loadedDatasets[t.id],
+      }));
+    return buildUnifiedDataset(entries.length > 0 ? entries : [{ themeName: dataset.meta.folderName, dataset }]);
+  }, [nonUnifiedThemes, loadedDatasets, dataset]);
+
+  const allThemes: ThemeTabEntry[] = useMemo(() => {
+    const unifiedMeta = BUILTIN_THEMES[0];
+    const mappedNonUnified = nonUnifiedThemes.map((t) => {
       const ds = loadedDatasets[t.id];
       return ds
         ? {
@@ -171,12 +200,23 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
           }
         : t;
     });
-  }, [mounted, serverThemes, customThemes, loadedDatasets]);
 
-  // Sync shared server themes on mount and when tab becomes visible
+    const loadedAll = nonUnifiedThemes.every((t) => Boolean(loadedDatasets[t.id]));
+    const unifiedTab: ThemeTabEntry = {
+      ...unifiedMeta,
+      memo: loadedAll
+        ? unifiedDataset.meta.memo
+        : `${nonUnifiedThemes.length}개 전체 테마 통합 (클릭 시 전체 로딩)`,
+      count: loadedAll ? unifiedDataset.meta.totalCount : undefined,
+    };
+
+    return [unifiedTab, ...mappedNonUnified];
+  }, [nonUnifiedThemes, loadedDatasets, unifiedDataset]);
+
+  // Sync shared server themes and audit records on mount and when tab becomes visible
   useEffect(() => {
     let active = true;
-    const syncThemes = () => {
+    const syncServerState = () => {
       const now = Date.now();
       if (now - lastThemesSyncRef.current < 15000) return;
       lastThemesSyncRef.current = now;
@@ -190,11 +230,22 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
         .catch(() => {
           // ignore transient network errors
         });
+
+      fetch('/api/audit-places', { cache: 'no-store' })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (active && data?.records && typeof data.records === 'object') {
+            setAuditRecords(data.records as Record<string, AuditRecord>);
+          }
+        })
+        .catch(() => {
+          // ignore transient network errors
+        });
     };
 
-    syncThemes();
+    syncServerState();
     const onVisibility = () => {
-      if (document.visibilityState === 'visible') syncThemes();
+      if (document.visibilityState === 'visible') syncServerState();
     };
     document.addEventListener('visibilitychange', onVisibility);
     return () => {
@@ -203,9 +254,135 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
     };
   }, []);
 
-  const activeDataset = loadedDatasets[activeThemeId] || dataset;
-  const activeTheme = allThemes.find((t) => t.id === activeThemeId) || allThemes[0];
+  const activeDataset =
+    activeThemeId === UNIFIED_THEME_ID
+      ? unifiedDataset
+      : loadedDatasets[activeThemeId] || dataset;
+  const activeTheme = allThemes.find((t) => t.id === activeThemeId) || allThemes[1] || allThemes[0];
   const isDefaultTheme = activeThemeId === dataset.meta.shareId;
+
+  const loadUnifiedDatasets = useCallback(
+    async (options?: { force?: boolean; selectPlaceSid?: string }) => {
+      let latestServerThemes = serverThemes;
+      if (options?.force || latestServerThemes.length === 0) {
+        try {
+          const tRes = await fetch('/api/themes', { cache: 'no-store' });
+          if (tRes.ok) {
+            const tData = await tRes.json();
+            if (Array.isArray(tData?.themes)) {
+              latestServerThemes = tData.themes as ThemeTabEntry[];
+              setServerThemes(latestServerThemes);
+            }
+          }
+        } catch {
+          // ignore
+        }
+      }
+
+      const mergedList: ThemeTabEntry[] = BUILTIN_THEMES.filter((t) => t.id !== UNIFIED_THEME_ID);
+      const seenIds = new Set(mergedList.map((t) => t.id));
+      for (const t of [...latestServerThemes, ...customThemes]) {
+        if (!seenIds.has(t.id)) {
+          seenIds.add(t.id);
+          mergedList.push(t);
+        }
+      }
+
+      const missing = mergedList.filter((t) => options?.force || !loadedDatasets[t.id]);
+      if (missing.length > 0) {
+        setThemeLoading(true);
+        setThemeError(null);
+        const results = await Promise.allSettled(
+          missing.map(async (t) => {
+            const input = t.sourceUrl || t.id;
+            const res = await fetch(`/api/naver-list?input=${encodeURIComponent(input)}`);
+            if (!res.ok) throw new Error(`Failed ${t.name}`);
+            return (await res.json()) as PlacesDataset;
+          })
+        );
+        const nextMap: Record<string, PlacesDataset> = { ...loadedDatasets };
+        for (const r of results) {
+          if (r.status === 'fulfilled') {
+            nextMap[r.value.meta.shareId] = r.value;
+          }
+        }
+        setLoadedDatasets(nextMap);
+        setThemeLoading(false);
+
+        const entries = mergedList
+          .filter((t) => Boolean(nextMap[t.id]))
+          .map((t) => ({
+            themeName: nextMap[t.id].meta.folderName || t.name,
+            dataset: nextMap[t.id],
+          }));
+        const built = buildUnifiedDataset(entries);
+        if (options?.selectPlaceSid) {
+          const found = built.places.find(
+            (p) => p.naverSid === options.selectPlaceSid || p.id === options.selectPlaceSid
+          );
+          if (found) {
+            selectPlace(found.id, { lat: found.lat, lng: found.lng, zoom: 14 });
+            return;
+          }
+        }
+        const vp = getDatasetViewport(built.places);
+        requestFocus(vp.lat, vp.lng, vp.zoom);
+        return;
+      }
+
+      const entries = mergedList
+        .filter((t) => Boolean(loadedDatasets[t.id]))
+        .map((t) => ({
+          themeName: loadedDatasets[t.id].meta.folderName || t.name,
+          dataset: loadedDatasets[t.id],
+        }));
+      const built = buildUnifiedDataset(entries);
+      if (options?.selectPlaceSid) {
+        const found = built.places.find(
+          (p) => p.naverSid === options.selectPlaceSid || p.id === options.selectPlaceSid
+        );
+        if (found) {
+          selectPlace(found.id, { lat: found.lat, lng: found.lng, zoom: 14 });
+          return;
+        }
+      }
+      const vp = getDatasetViewport(built.places);
+      requestFocus(vp.lat, vp.lng, vp.zoom);
+    },
+    [serverThemes, customThemes, loadedDatasets, selectPlace, requestFocus]
+  );
+
+  const handleManualAudit = useCallback(
+    async (place: Place, status: 'OPEN' | 'CLOSED') => {
+      try {
+        const res = await fetch('/api/audit-places', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            manualOverride: {
+              naverSid: place.naverSid,
+              status,
+            },
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data?.error || '상태 변경에 실패했습니다.');
+        }
+        if (data?.records) {
+          setAuditRecords(data.records as Record<string, AuditRecord>);
+        }
+        showToast(
+          status === 'CLOSED'
+            ? `"${place.name}"을(를) 폐업 의심으로 등록했습니다.`
+            : `"${place.name}"을(를) 정상 영업 장소로 복구했습니다.`
+        );
+      } catch (err: unknown) {
+        showToast(err instanceof Error ? err.message : '상태 변경에 실패했습니다.');
+      }
+    },
+    [showToast]
+  );
 
   const loadThemeDataset = useCallback(
     async (
@@ -293,6 +470,17 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
 
   const handleSwitchTheme = useCallback(
     (theme: ThemeTabEntry) => {
+      if (theme.id === UNIFIED_THEME_ID) {
+        if (activeThemeId !== UNIFIED_THEME_ID) {
+          selectPlace(null);
+          resetFilters();
+          setActiveThemeId(UNIFIED_THEME_ID);
+          setThemeError(null);
+        }
+        void loadUnifiedDatasets();
+        return;
+      }
+
       if (theme.id === activeThemeId && loadedDatasets[theme.id]) {
         const vp = getDatasetViewport(loadedDatasets[theme.id].places);
         requestFocus(vp.lat, vp.lng, vp.zoom);
@@ -311,7 +499,16 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
         void loadThemeDataset(theme.sourceUrl || theme.id);
       }
     },
-    [activeThemeId, loadedDatasets, requestFocus, selectPlace, resetFilters, setActiveThemeId, loadThemeDataset]
+    [
+      activeThemeId,
+      loadedDatasets,
+      requestFocus,
+      selectPlace,
+      resetFilters,
+      setActiveThemeId,
+      loadThemeDataset,
+      loadUnifiedDatasets,
+    ]
   );
 
   const handleThemeLoadedFromModal = (
@@ -347,7 +544,7 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
       if (activeThemeId === themeId) {
         selectPlace(null);
         resetFilters();
-        setActiveThemeId(BUILTIN_THEMES[0].id);
+        setActiveThemeId(BUILTIN_THEMES[1].id);
         const vp = getDatasetViewport(dataset.places);
         requestFocus(vp.lat, vp.lng, vp.zoom);
       }
@@ -376,6 +573,7 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
 
     const q = searchParams.get('q');
     const cat = searchParams.get('cat');
+    const qCuisine = searchParams.get('cuisine');
     const qSido = searchParams.get('sido');
     const qSigungu = searchParams.get('sigungu');
     const qPlace = searchParams.get('place');
@@ -385,8 +583,19 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
     if (cat && VALID_CAT_GROUPS.has(cat as CategoryGroup)) {
       setCategoryGroup(cat as CategoryGroup);
     }
+    if (qCuisine && VALID_CUISINES.has(qCuisine as FoodCuisine)) {
+      setFoodCuisine(qCuisine as FoodCuisine);
+    }
     if (qSido) setSido(qSido);
     if (qSigungu) setSigungu(qSigungu);
+
+    if (qShare === UNIFIED_THEME_ID) {
+      setActiveThemeId(UNIFIED_THEME_ID);
+      void Promise.resolve().then(() =>
+        loadUnifiedDatasets({ selectPlaceSid: qPlace || undefined })
+      );
+      return;
+    }
 
     if (qShare && qShare !== dataset.meta.shareId) {
       setActiveThemeId(qShare);
@@ -451,10 +660,12 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
     dataset.places,
     setSearchQuery,
     setCategoryGroup,
+    setFoodCuisine,
     setSido,
     setSigungu,
     setActiveThemeId,
     addCustomTheme,
+    loadUnifiedDatasets,
     requestFocus,
     showToast,
     selectPlace,
@@ -473,6 +684,7 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
     if (activeThemeId !== dataset.meta.shareId) params.set('share', activeThemeId);
     if (searchQuery.trim()) params.set('q', searchQuery.trim());
     if (categoryGroup !== 'ALL') params.set('cat', categoryGroup);
+    if (categoryGroup === 'FOOD' && foodCuisine !== 'ALL') params.set('cuisine', foodCuisine);
     if (sido !== 'ALL') params.set('sido', sido);
     if (sigungu !== 'ALL') params.set('sigungu', sigungu);
     if (selectedPlace) params.set('place', selectedPlace.naverSid);
@@ -480,7 +692,17 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
     const qs = params.toString();
     const nextUrl = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
     window.history.replaceState(null, '', nextUrl);
-  }, [mounted, activeThemeId, dataset.meta.shareId, searchQuery, categoryGroup, sido, sigungu, selectedPlace]);
+  }, [
+    mounted,
+    activeThemeId,
+    dataset.meta.shareId,
+    searchQuery,
+    categoryGroup,
+    foodCuisine,
+    sido,
+    sigungu,
+    selectedPlace,
+  ]);
 
   // Keyboard shortcuts: '/' focuses search, 'Escape' closes modal/event/detail
   useEffect(() => {
@@ -497,8 +719,13 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
         }, 0);
       } else if (e.key === 'Escape') {
         if (addThemeOpen) setAddThemeOpen(false);
-        else if (studioMode === 'event-course' || studioMode === 'event-stamp') setStudioMode('map');
-        else if (mobileFilterOpen) setMobileFilterOpen(false);
+        else if (
+          studioMode === 'event-course' ||
+          studioMode === 'event-stamp' ||
+          studioMode === 'event-audit'
+        ) {
+          setStudioMode('map');
+        } else if (mobileFilterOpen) setMobileFilterOpen(false);
         else if (selectedPlaceId) selectPlace(null);
       }
     };
@@ -550,13 +777,24 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
     return options;
   }, [activeDataset.meta.folderName, activeDataset.places]);
 
+  const closedInActiveCount = useMemo(() => {
+    let count = 0;
+    for (const p of activeDataset.places) {
+      if (resolvePlaceAudit(p, auditRecords)?.status === 'CLOSED') {
+        count += 1;
+      }
+    }
+    return count;
+  }, [activeDataset.places, auditRecords]);
+
   // Filtered & sorted places
-  const filteredItems: PlaceWithDistance[] = useMemo(() => {
+  const { filteredItems, hiddenClosedCount } = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     const favSet = new Set(mounted ? favorites : []);
     const visSet = new Set(mounted ? visited : []);
 
     const matched: PlaceWithDistance[] = [];
+    let hiddenClosed = 0;
 
     for (const place of activeDataset.places) {
       if (activeListId === 'virtual:gyeonggi' && place.sido !== '경기') continue;
@@ -564,6 +802,13 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
       if (activeListId === 'virtual:seoul' && place.sido !== '서울') continue;
 
       if (categoryGroup !== 'ALL' && place.categoryGroup !== categoryGroup) continue;
+      if (
+        categoryGroup === 'FOOD' &&
+        foodCuisine !== 'ALL' &&
+        classifyFoodCuisine(place) !== foodCuisine
+      ) {
+        continue;
+      }
       if (sido !== 'ALL' && place.sido !== sido) continue;
       if (sigungu !== 'ALL' && place.sigungu !== sigungu) continue;
       if (selectedTag !== 'ALL' && !(place.curation?.tags || []).includes(selectedTag)) continue;
@@ -571,6 +816,12 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
       if (collectionFilter === 'FAVORITES' && !favSet.has(place.id)) continue;
       if (collectionFilter === 'VISITED' && !visSet.has(place.id)) continue;
       if (boundsFilter && !isWithinBounds(place, boundsFilter)) continue;
+
+      const audit = resolvePlaceAudit(place, auditRecords);
+      if (hideClosed && audit?.status === 'CLOSED') {
+        hiddenClosed += 1;
+        continue;
+      }
 
       if (q) {
         const tagText = (place.curation?.tags || []).join(' ');
@@ -597,18 +848,21 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
       return b.place.updatedAt - a.place.updatedAt;
     });
 
-    return matched;
+    return { filteredItems: matched, hiddenClosedCount: hiddenClosed };
   }, [
     activeDataset.places,
     activeListId,
     searchQuery,
     categoryGroup,
+    foodCuisine,
     sido,
     sigungu,
     selectedTag,
     selectedSubCategory,
     collectionFilter,
     boundsFilter,
+    auditRecords,
+    hideClosed,
     sortBy,
     userLocation,
     favorites,
@@ -633,11 +887,20 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
     { mode: 'saved', label: '저장', icon: Bookmark, badge: savedTotal > 0 ? savedTotal : undefined },
     { mode: 'event-course', label: '코스', icon: Dices },
     { mode: 'event-stamp', label: '스탬프', icon: Award },
+    {
+      mode: 'event-audit',
+      label: '점검',
+      icon: ShieldAlert,
+      badge: closedInActiveCount > 0 ? closedInActiveCount : undefined,
+    },
   ];
 
   const handleRailClick = useCallback(
     (mode: StudioMode) => {
-      if (mode === studioMode && (mode === 'event-course' || mode === 'event-stamp')) {
+      if (
+        mode === studioMode &&
+        (mode === 'event-course' || mode === 'event-stamp' || mode === 'event-audit')
+      ) {
         setStudioMode('map');
         return;
       }
@@ -718,6 +981,17 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
       <EventStampPanel
         allPlaces={activeDataset.places}
         mounted={mounted}
+        onClose={() => setStudioMode('map')}
+      />
+    ) : studioMode === 'event-audit' ? (
+      <EventAuditPanel
+        allPlaces={activeDataset.places}
+        auditRecords={auditRecords}
+        onAuditRecordsUpdate={setAuditRecords}
+        onManualAudit={handleManualAudit}
+        onSelectOnMap={(place) => {
+          selectPlace(place.id, { lat: place.lat, lng: place.lng, zoom: 14 });
+        }}
         onClose={() => setStudioMode('map')}
       />
     ) : null;
@@ -899,7 +1173,11 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
                 {isActive && !theme.isStatic && (
                   <button
                     type="button"
-                    onClick={() => void loadThemeDataset(theme.sourceUrl || theme.id, { force: true })}
+                    onClick={() =>
+                      theme.id === UNIFIED_THEME_ID
+                        ? void loadUnifiedDatasets({ force: true })
+                        : void loadThemeDataset(theme.sourceUrl || theme.id, { force: true })
+                    }
                     disabled={themeLoading}
                     title="네이버 리스트 새로고침"
                     aria-label="리스트 새로고침"
@@ -1113,11 +1391,22 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
               <span>
                 검색 결과 <strong className="text-[#C5F955] tabular-nums">{filteredItems.length}</strong>곳
               </span>
-              {boundsFilter && <span className="font-semibold text-[#C5F955]">현재 지도 영역 적용 중</span>}
+              <div className="flex items-center gap-2">
+                {hiddenClosedCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setStudioMode('event-audit')}
+                    className="font-semibold text-red-300 hover:underline"
+                  >
+                    폐업 의심 {hiddenClosedCount}곳 숨김
+                  </button>
+                )}
+                {boundsFilter && <span className="font-semibold text-[#C5F955]">현재 지도 영역</span>}
+              </div>
             </div>
 
             <div className="studio-scroll min-h-0 flex-1 overflow-y-auto px-3.5 pb-5">
-              <PlaceList items={filteredItems} mounted={mounted} />
+              <PlaceList items={filteredItems} mounted={mounted} auditRecords={auditRecords} />
             </div>
 
             {/* Desktop Detail Overlay */}
@@ -1128,6 +1417,8 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
                   allPlaces={activeDataset.places}
                   mounted={mounted}
                   shareThemeId={shareThemeParam}
+                  auditRecords={auditRecords}
+                  onManualAudit={handleManualAudit}
                   onClose={() => selectPlace(null)}
                   onToast={showToast}
                 />
@@ -1144,13 +1435,15 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
         selectedPlace={selectedPlace}
         mounted={mounted}
         shareThemeId={shareThemeParam}
+        auditRecords={auditRecords}
+        onManualAudit={handleManualAudit}
         onToast={showToast}
       />
 
       {/* Mobile Bottom Studio Mode Dock */}
       <nav
         aria-label="모바일 스튜디오 모드 전환"
-        className="fixed inset-x-0 bottom-0 z-40 grid h-12 grid-cols-4 border-t border-[#25252B] bg-[#151518] lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 grid h-12 grid-cols-5 border-t border-[#25252B] bg-[#151518] lg:hidden"
       >
         {railItems.map((item) => {
           const Icon = item.icon;

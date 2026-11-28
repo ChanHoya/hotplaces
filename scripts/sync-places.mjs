@@ -197,6 +197,9 @@ async function main() {
 
       const prev = existingEnrichment.get(sid);
       const tags = buildCurationTags({ name, address, categoryGroup });
+      const mismatchDetails = Array.isArray(b.bookmarkMismatchInfo?.details)
+        ? b.bookmarkMismatchInfo.details.map(String).filter(Boolean)
+        : undefined;
 
       const place = {
         id: String(b.bookmarkId),
@@ -227,6 +230,9 @@ async function main() {
 
       if (prev?.subCategory) place.subCategory = prev.subCategory;
       if (prev?.phone) place.phone = prev.phone;
+      if (mismatchDetails && mismatchDetails.length > 0) {
+        place.mismatchDetails = mismatchDetails;
+      }
       if (tags.length > 0) {
         place.curation = { tags };
       }

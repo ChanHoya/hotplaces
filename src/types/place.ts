@@ -1,5 +1,16 @@
 export type CategoryGroup = 'FOOD' | 'CAFE' | 'TRAVEL' | 'OTHER';
 
+export type FoodCuisine = 'KOREAN' | 'CHINESE' | 'JAPANESE' | 'OTHER';
+
+export type AuditStatus = 'OPEN' | 'CLOSED' | 'SUSPECT';
+
+export interface AuditRecord {
+  status: AuditStatus;
+  reason: string;
+  checkedAt: string;
+  manual?: boolean;
+}
+
 export type PlaceCategory =
   | '음식점'
   | '카페'
@@ -49,6 +60,8 @@ export interface Place {
   curation?: PlaceCuration;
   listId?: string;
   listName?: string;
+  mismatchDetails?: string[];
+  sourceThemes?: string[];
 }
 
 export interface DatasetMeta {
@@ -62,6 +75,7 @@ export interface DatasetMeta {
   memo?: string;
   externalLink?: string;
   sourceUrl?: string;
+  duplicateRemovedCount?: number;
 }
 
 export interface ThemeTabEntry {
@@ -93,7 +107,7 @@ export type SheetSnap = 'closed' | 'half' | 'full';
 
 export type MapTheme = 'dark' | 'light';
 
-export type StudioMode = 'map' | 'saved' | 'event-course' | 'event-stamp';
+export type StudioMode = 'map' | 'saved' | 'event-course' | 'event-stamp' | 'event-audit';
 
 export interface CourseRoute {
   main: Place;

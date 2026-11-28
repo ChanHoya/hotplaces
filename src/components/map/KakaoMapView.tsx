@@ -88,6 +88,7 @@ export default function KakaoMapView({
   const mapRef = useRef<KakaoMap | null>(null);
   const clustererRef = useRef<KakaoMarkerClusterer | null>(null);
   const markersByIdRef = useRef<Map<string, { marker: KakaoMarker; place: Place }>>(new Map());
+  const prevHighlightedIdsRef = useRef<Set<string>>(new Set());
   const selectedMarkerRef = useRef<KakaoMarker | null>(null);
   const labelOverlayRef = useRef<KakaoCustomOverlay | null>(null);
   const userOverlayRef = useRef<KakaoCustomOverlay | null>(null);
@@ -225,6 +226,7 @@ export default function KakaoMapView({
 
     clusterer.clear();
     markersByIdRef.current.clear();
+    prevHighlightedIdsRef.current.clear();
 
     const imageCache = new Map<string, KakaoMarkerImage>();
 
@@ -273,18 +275,31 @@ export default function KakaoMapView({
     selectedMarkerRef.current?.setMap(null);
     selectedMarkerRef.current = null;
 
-    markersByIdRef.current.forEach(({ marker, place }, id) => {
-      const isHighlighted = id === selectedPlaceId || id === hoveredPlaceId;
+    const nextHighlighted = new Set<string>();
+    if (selectedPlaceId) nextHighlighted.add(selectedPlaceId);
+    if (hoveredPlaceId) nextHighlighted.add(hoveredPlaceId);
+
+    const affectedIds = new Set<string>([
+      ...prevHighlightedIdsRef.current,
+      ...nextHighlighted,
+    ]);
+
+    affectedIds.forEach((id) => {
+      const entry = markersByIdRef.current.get(id);
+      if (!entry) return;
+      const isHighlighted = nextHighlighted.has(id);
       const sizePx = isHighlighted ? 36 : 26;
-      marker.setImage(
+      entry.marker.setImage(
         new kakao.maps.MarkerImage(
-          getMarkerSvgDataUrl(place.categoryGroup, isHighlighted),
+          getMarkerSvgDataUrl(entry.place.categoryGroup, isHighlighted),
           new kakao.maps.Size(sizePx, sizePx),
           { offset: new kakao.maps.Point(sizePx / 2, sizePx / 2) }
         )
       );
-      marker.setZIndex(id === selectedPlaceId ? 20 : id === hoveredPlaceId ? 10 : 1);
+      entry.marker.setZIndex(id === selectedPlaceId ? 20 : id === hoveredPlaceId ? 10 : 1);
     });
+
+    prevHighlightedIdsRef.current = nextHighlighted;
 
     const activeSelected =
       selectedPlace ??
