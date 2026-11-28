@@ -922,6 +922,7 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
         <main className="relative min-w-0 flex-1">
           <MapContainer
             places={mapPlaces}
+            selectedPlace={selectedPlace}
             mapTheme={mapTheme}
             onLocateUser={handleLocateUser}
             locating={locating}

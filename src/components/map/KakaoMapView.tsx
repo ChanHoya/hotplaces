@@ -39,6 +39,7 @@ export default function KakaoMapView({
   appKey,
   places,
   selectedPlaceId,
+  selectedPlace,
   hoveredPlaceId,
   userLocation,
   focusRequest,
@@ -52,6 +53,7 @@ export default function KakaoMapView({
   const mapRef = useRef<KakaoMap | null>(null);
   const clustererRef = useRef<KakaoMarkerClusterer | null>(null);
   const markersByIdRef = useRef<Map<string, { marker: KakaoMarker; place: Place }>>(new Map());
+  const selectedMarkerRef = useRef<KakaoMarker | null>(null);
   const labelOverlayRef = useRef<KakaoCustomOverlay | null>(null);
   const userOverlayRef = useRef<KakaoCustomOverlay | null>(null);
   const onSelectRef = useRef(onSelectPlace);
@@ -135,7 +137,13 @@ export default function KakaoMapView({
         emitBounds();
 
         resizeObserver = new ResizeObserver(() => {
-          mapRef.current?.relayout();
+          const currentMap = mapRef.current;
+          if (!currentMap) return;
+          const prevCenter = currentMap.getCenter();
+          currentMap.relayout();
+          if (prevCenter) {
+            currentMap.setCenter(prevCenter);
+          }
         });
         resizeObserver.observe(containerEl);
 
@@ -154,10 +162,12 @@ export default function KakaoMapView({
         kakaoRef.current.maps.event.removeListener(mapRef.current, 'idle', idleHandler);
       }
       clustererRef.current?.clear();
+      selectedMarkerRef.current?.setMap(null);
       labelOverlayRef.current?.setMap(null);
       userOverlayRef.current?.setMap(null);
       mapRef.current = null;
       clustererRef.current = null;
+      selectedMarkerRef.current = null;
       if (containerEl) {
         containerEl.innerHTML = '';
       }
@@ -210,15 +220,16 @@ export default function KakaoMapView({
     clusterer.addMarkers(nextMarkers);
   }, [sdkReady, places]);
 
-  // Update active/hover pin styling and floating name label
+  // Always show selected marker & floating name label even if outside active filters or inside a cluster
   useEffect(() => {
     const kakao = kakaoRef.current;
     const map = mapRef.current;
     if (!sdkReady || !kakao || !map) return;
 
     labelOverlayRef.current?.setMap(null);
+    selectedMarkerRef.current?.setMap(null);
+    selectedMarkerRef.current = null;
 
-    const activeId = selectedPlaceId || hoveredPlaceId;
     markersByIdRef.current.forEach(({ marker, place }, id) => {
       const isHighlighted = id === selectedPlaceId || id === hoveredPlaceId;
       const sizePx = isHighlighted ? 36 : 26;
@@ -232,40 +243,87 @@ export default function KakaoMapView({
       marker.setZIndex(id === selectedPlaceId ? 20 : id === hoveredPlaceId ? 10 : 1);
     });
 
-    if (activeId) {
-      const entry = markersByIdRef.current.get(activeId);
-      if (entry) {
-        const meta = getCategoryMeta(entry.place.categoryGroup);
-        const content = `<div style="padding:4px 10px;border-radius:8px;background:#16161A;color:#F4F4F5;font-size:12px;font-weight:700;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,0.45);border:1.5px solid ${meta.color};transform:translateY(-24px);pointer-events:none;">${escapeHtml(entry.place.name)}</div>`;
-        if (!labelOverlayRef.current) {
-          labelOverlayRef.current = new kakao.maps.CustomOverlay({
-            position: new kakao.maps.LatLng(entry.place.lat, entry.place.lng),
-            content,
-            yAnchor: 1,
-            zIndex: 30,
-          });
-        } else {
-          labelOverlayRef.current.setPosition(
-            new kakao.maps.LatLng(entry.place.lat, entry.place.lng)
-          );
-          labelOverlayRef.current.setContent(content);
-        }
-        labelOverlayRef.current.setMap(map);
-      }
-    }
-  }, [sdkReady, selectedPlaceId, hoveredPlaceId, places]);
+    const activeSelected =
+      selectedPlace ??
+      (selectedPlaceId ? markersByIdRef.current.get(selectedPlaceId)?.place ?? null : null);
 
-  // Handle focus / pan requests
+    if (activeSelected) {
+      const sizePx = 36;
+      const activeMarker = new kakao.maps.Marker({
+        map,
+        position: new kakao.maps.LatLng(activeSelected.lat, activeSelected.lng),
+        image: new kakao.maps.MarkerImage(
+          getMarkerSvgDataUrl(activeSelected.categoryGroup, true),
+          new kakao.maps.Size(sizePx, sizePx),
+          { offset: new kakao.maps.Point(sizePx / 2, sizePx / 2) }
+        ),
+        title: activeSelected.name,
+        zIndex: 25,
+      });
+      kakao.maps.event.addListener(activeMarker, 'click', () => {
+        onSelectRef.current(activeSelected);
+      });
+      selectedMarkerRef.current = activeMarker;
+    }
+
+    const hoveredPlace = hoveredPlaceId
+      ? markersByIdRef.current.get(hoveredPlaceId)?.place ?? null
+      : null;
+    const labelPlace = hoveredPlace ?? activeSelected;
+
+    if (labelPlace) {
+      const meta = getCategoryMeta(labelPlace.categoryGroup);
+      const content = `<div style="padding:4px 10px;border-radius:8px;background:#16161A;color:#F4F4F5;font-size:12px;font-weight:700;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,0.45);border:1.5px solid ${meta.color};transform:translateY(-24px);pointer-events:none;">${escapeHtml(labelPlace.name)}</div>`;
+      if (!labelOverlayRef.current) {
+        labelOverlayRef.current = new kakao.maps.CustomOverlay({
+          position: new kakao.maps.LatLng(labelPlace.lat, labelPlace.lng),
+          content,
+          yAnchor: 1,
+          zIndex: 30,
+        });
+      } else {
+        labelOverlayRef.current.setPosition(
+          new kakao.maps.LatLng(labelPlace.lat, labelPlace.lng)
+        );
+        labelOverlayRef.current.setContent(content);
+      }
+      labelOverlayRef.current.setMap(map);
+    }
+  }, [sdkReady, selectedPlaceId, selectedPlace, hoveredPlaceId, places]);
+
+  // Handle focus / centering cleanly across layout changes & mobile sheet offset
   useEffect(() => {
     const kakao = kakaoRef.current;
     const map = mapRef.current;
     if (!sdkReady || !kakao || !map || !focusRequest) return;
 
-    const targetLatLng = new kakao.maps.LatLng(focusRequest.lat, focusRequest.lng);
-    if (focusRequest.zoom) {
-      map.setLevel(webZoomToKakaoLevel(focusRequest.zoom), { animate: true });
-    }
-    map.panTo(targetLatLng);
+    const applyFocus = () => {
+      map.relayout();
+      const targetLatLng = new kakao.maps.LatLng(focusRequest.lat, focusRequest.lng);
+      if (focusRequest.zoom) {
+        map.setLevel(webZoomToKakaoLevel(focusRequest.zoom), { animate: false });
+      }
+      map.setCenter(targetLatLng);
+
+      if (
+        focusRequest.offsetForSheet &&
+        typeof window !== 'undefined' &&
+        window.innerWidth < 1024 &&
+        containerRef.current
+      ) {
+        const projection = map.getProjection?.();
+        if (projection) {
+          const offsetPx = Math.round(containerRef.current.clientHeight * 0.18);
+          const pt = projection.pointFromCoords(targetLatLng);
+          const shifted = projection.coordsFromPoint(new kakao.maps.Point(pt.x, pt.y + offsetPx));
+          map.setCenter(shifted);
+        }
+      }
+    };
+
+    applyFocus();
+    const rafId = window.requestAnimationFrame(applyFocus);
+    return () => window.cancelAnimationFrame(rafId);
   }, [sdkReady, focusRequest]);
 
   // Render user GPS location marker

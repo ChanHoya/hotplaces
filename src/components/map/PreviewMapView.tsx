@@ -34,6 +34,7 @@ function escapeHtml(text: string): string {
 export default function PreviewMapView({
   places,
   selectedPlaceId,
+  selectedPlace,
   hoveredPlaceId,
   userLocation,
   focusRequest,
@@ -50,6 +51,7 @@ export default function PreviewMapView({
   const onSelectRef = useRef(onSelectPlace);
   const onBoundsRef = useRef(onBoundsChange);
   const selectedIdRef = useRef(selectedPlaceId);
+  const selectedPlaceRef = useRef(selectedPlace ?? null);
   const hoveredIdRef = useRef(hoveredPlaceId);
   const initialMapThemeRef = useRef(mapTheme);
 
@@ -57,8 +59,9 @@ export default function PreviewMapView({
     onSelectRef.current = onSelectPlace;
     onBoundsRef.current = onBoundsChange;
     selectedIdRef.current = selectedPlaceId;
+    selectedPlaceRef.current = selectedPlace ?? null;
     hoveredIdRef.current = hoveredPlaceId;
-  }, [onSelectPlace, onBoundsChange, selectedPlaceId, hoveredPlaceId]);
+  }, [onSelectPlace, onBoundsChange, selectedPlaceId, selectedPlace, hoveredPlaceId]);
 
   useEffect(() => {
     const mapById = new Map<string, Place>();
@@ -173,7 +176,7 @@ export default function PreviewMapView({
     }
 
     if (activeId) {
-      const selected = placesByIdRef.current.get(activeId);
+      const selected = selectedPlaceRef.current ?? placesByIdRef.current.get(activeId);
       if (selected) {
         const meta = getCategoryMeta(selected.categoryGroup);
         const size = 30;
@@ -268,14 +271,28 @@ export default function PreviewMapView({
 
   useEffect(() => {
     renderClusters();
-  }, [renderClusters, selectedPlaceId, hoveredPlaceId]);
+  }, [renderClusters, selectedPlaceId, selectedPlace, hoveredPlaceId]);
 
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !focusRequest) return;
-    map.flyTo([focusRequest.lat, focusRequest.lng], focusRequest.zoom ?? Math.max(map.getZoom(), 14), {
-      duration: 0.45,
-    });
+    const applyFocus = () => {
+      map.invalidateSize();
+      const targetZoom = focusRequest.zoom ?? Math.max(map.getZoom(), 14);
+      map.setView([focusRequest.lat, focusRequest.lng], targetZoom, { animate: false });
+      if (
+        focusRequest.offsetForSheet &&
+        typeof window !== 'undefined' &&
+        window.innerWidth < 1024 &&
+        containerRef.current
+      ) {
+        const offsetPx = Math.round(containerRef.current.clientHeight * 0.18);
+        map.panBy([0, offsetPx], { animate: false });
+      }
+    };
+    applyFocus();
+    const rafId = window.requestAnimationFrame(applyFocus);
+    return () => window.cancelAnimationFrame(rafId);
   }, [focusRequest]);
 
   useEffect(() => {

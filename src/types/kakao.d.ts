@@ -25,11 +25,16 @@ export interface KakaoMarkerImage {
 export interface KakaoMap {
   setCenter(latlng: KakaoLatLng): void;
   panTo(latlng: KakaoLatLng): void;
+  panBy?(dx: number, dy: number): void;
   getCenter(): KakaoLatLng;
-  setLevel(level: number, options?: { animate?: boolean }): void;
+  setLevel(level: number, options?: { animate?: boolean; anchor?: KakaoLatLng }): void;
   getLevel(): number;
   getBounds(): KakaoLatLngBounds;
   relayout(): void;
+  getProjection?(): {
+    pointFromCoords(latlng: KakaoLatLng): KakaoPoint;
+    coordsFromPoint(point: KakaoPoint): KakaoLatLng;
+  };
 }
 
 export interface KakaoMarker {

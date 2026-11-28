@@ -19,6 +19,7 @@ const PreviewMapView = dynamic(() => import('./PreviewMapView'), {
 
 interface MapContainerProps {
   places: Place[];
+  selectedPlace?: Place | null;
   mapTheme: MapTheme;
   onLocateUser: () => void;
   locating: boolean;
@@ -30,6 +31,7 @@ const KAKAO_MAP_KEY = process.env.NEXT_PUBLIC_KAKAO_MAP_KEY?.trim() || '';
 
 export default function MapContainer({
   places,
+  selectedPlace,
   mapTheme,
   onLocateUser,
   locating,
@@ -76,6 +78,7 @@ export default function MapContainer({
           appKey={KAKAO_MAP_KEY}
           places={places}
           selectedPlaceId={selectedPlaceId}
+          selectedPlace={selectedPlace}
           hoveredPlaceId={hoveredPlaceId}
           userLocation={userLocation}
           focusRequest={focusRequest}
@@ -88,6 +91,7 @@ export default function MapContainer({
         <PreviewMapView
           places={places}
           selectedPlaceId={selectedPlaceId}
+          selectedPlace={selectedPlace}
           hoveredPlaceId={hoveredPlaceId}
           userLocation={userLocation}
           focusRequest={focusRequest}

@@ -36,6 +36,7 @@ export interface FocusRequest {
   lat: number;
   lng: number;
   zoom?: number;
+  offsetForSheet?: boolean;
   nonce: number;
 }
 
@@ -224,6 +225,7 @@ export const useAppStore = create<AppState>()(
                 lat: focusCoords.lat,
                 lng: focusCoords.lng,
                 zoom: focusCoords.zoom ?? 14,
+                offsetForSheet: Boolean(id),
                 nonce: Date.now() + Math.random(),
               }
             : state.focusRequest,
