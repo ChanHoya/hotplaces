@@ -27,6 +27,7 @@ const SIDO_MAP = new Map<string, string>([
   ['부산광역시', '부산'],
   ['대구광역시', '대구'],
   ['광주광역시', '광주'],
+  ['전남광주통합특별시', '광주'],
   ['울산광역시', '울산'],
   ['전북특별자치도', '전북'],
   ['전라남도', '전남'],
@@ -51,7 +52,7 @@ export function extractShareIdFromText(input: string): string | null {
   return null;
 }
 
-function normalizeRegion(address: string): { sido: string; sigungu: string } {
+export function normalizeRegion(address: string): { sido: string; sigungu: string } {
   const tokens = (address || '').trim().split(/\s+/).filter(Boolean);
   const rawSido = tokens[0] || '';
   const sido = SIDO_MAP.get(rawSido) || rawSido || '기타';
@@ -291,18 +292,19 @@ function normalizeFuzzyName(name: string): string {
 export function buildUnifiedDataset(
   entries: Array<{ themeName: string; dataset: PlacesDataset }>
 ): PlacesDataset {
-  const bySid = new Map<string, Place>();
-  const fuzzyToSid = new Map<string, string>();
+  const byKey = new Map<string, Place>();
+  const fuzzyToKey = new Map<string, string>();
   let totalRawCount = 0;
 
   for (const { themeName, dataset } of entries) {
     for (const p of dataset.places) {
       totalRawCount += 1;
+      const primaryKey = p.naverSid || p.id;
       const fuzzyKey = `${normalizeFuzzyName(p.name)}@${p.lat.toFixed(3)},${p.lng.toFixed(3)}`;
-      const existingSid = bySid.has(p.naverSid) ? p.naverSid : fuzzyToSid.get(fuzzyKey);
+      const existingKey = byKey.has(primaryKey) ? primaryKey : fuzzyToKey.get(fuzzyKey);
 
-      if (existingSid) {
-        const existing = bySid.get(existingSid)!;
+      if (existingKey) {
+        const existing = byKey.get(existingKey)!;
         const mergedTags = Array.from(
           new Set([...(existing.curation?.tags || []), ...(p.curation?.tags || [])])
         );
@@ -312,9 +314,13 @@ export function buildUnifiedDataset(
         const mergedMismatch = Array.from(
           new Set([...(existing.mismatchDetails || []), ...(p.mismatchDetails || [])])
         );
+        const mergedBadges = Array.from(
+          new Set([...(existing.themeBadges || []), ...(p.themeBadges || [])])
+        );
 
         const merged: Place = {
           ...existing,
+          naverSid: existing.naverSid || p.naverSid,
           available: existing.available && p.available,
           subCategory: existing.subCategory || p.subCategory,
           phone: existing.phone || p.phone,
@@ -323,8 +329,12 @@ export function buildUnifiedDataset(
           links: {
             ...existing.links,
             kakaoPlaceUrl: existing.links.kakaoPlaceUrl || p.links.kakaoPlaceUrl,
+            catchtableUrl: existing.links.catchtableUrl || p.links.catchtableUrl,
           },
           sourceThemes: mergedThemes,
+          sourceType: existing.sourceType || p.sourceType,
+          chefName: existing.chefName || p.chefName,
+          ...(mergedBadges.length > 0 ? { themeBadges: mergedBadges } : {}),
         };
         if (mergedTags.length > 0) {
           merged.curation = { ...existing.curation, tags: mergedTags };
@@ -332,22 +342,23 @@ export function buildUnifiedDataset(
         if (mergedMismatch.length > 0) {
           merged.mismatchDetails = mergedMismatch;
         }
-        bySid.set(existingSid, merged);
+        byKey.set(existingKey, merged);
       } else {
         const cloned: Place = {
           ...p,
           links: { ...p.links },
           curation: p.curation ? { ...p.curation, tags: [...(p.curation.tags || [])] } : undefined,
           mismatchDetails: p.mismatchDetails ? [...p.mismatchDetails] : undefined,
+          themeBadges: p.themeBadges ? [...p.themeBadges] : undefined,
           sourceThemes: [themeName],
         };
-        bySid.set(p.naverSid, cloned);
-        fuzzyToSid.set(fuzzyKey, p.naverSid);
+        byKey.set(primaryKey, cloned);
+        fuzzyToKey.set(fuzzyKey, primaryKey);
       }
     }
   }
 
-  const places = Array.from(bySid.values());
+  const places = Array.from(byKey.values());
   const categoryGroupCounts: Record<CategoryGroup, number> = {
     FOOD: 0,
     CAFE: 0,

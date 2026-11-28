@@ -30,6 +30,7 @@ export interface PlaceLinks {
   naverDirections: string;
   tmapUrl: string;
   kakaoPlaceUrl?: string;
+  catchtableUrl?: string;
 }
 
 export interface PlaceCuration {
@@ -62,6 +63,10 @@ export interface Place {
   listName?: string;
   mismatchDetails?: string[];
   sourceThemes?: string[];
+  sourceType?: 'naver' | 'catchtable';
+  themeBadges?: string[];
+  chefName?: string;
+  isCustomCatchtable?: boolean;
 }
 
 export interface DatasetMeta {

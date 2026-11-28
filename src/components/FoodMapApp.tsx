@@ -16,16 +16,19 @@ import {
   ShieldAlert,
   SlidersHorizontal,
   Sun,
+  UtensilsCrossed,
   X,
 } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { classifyFoodCuisine, resolvePlaceAudit } from '@/lib/categories';
+import { classifyFoodCuisine, getAuditKey, resolvePlaceAudit } from '@/lib/categories';
 import { getDistanceKm, getNearbyCompanionPlaces, isWithinBounds } from '@/lib/geo';
 import { buildUnifiedDataset, getDatasetViewport } from '@/lib/naver-parser';
 import {
   BUILTIN_THEMES,
+  CATCHTABLE_THEME_ID,
   CollectionFilter,
+  DEFAULT_THEME_ID,
   UNIFIED_THEME_ID,
   useAppStore,
 } from '@/store/useAppStore';
@@ -40,6 +43,7 @@ import {
   ThemeTabEntry,
 } from '@/types/place';
 import AddThemeModal from './AddThemeModal';
+import CatchtableImportModal from './CatchtableImportModal';
 import EventAuditPanel from './EventAuditPanel';
 import EventCoursePanel from './EventCoursePanel';
 import EventStampPanel from './EventStampPanel';
@@ -51,6 +55,7 @@ import PlaceList, { PlaceWithDistance } from './PlaceList';
 
 interface FoodMapAppProps {
   dataset: PlacesDataset;
+  catchtableDataset: PlacesDataset;
 }
 
 const VALID_CAT_GROUPS = new Set<CategoryGroup>(['FOOD', 'CAFE', 'TRAVEL', 'OTHER']);
@@ -74,7 +79,7 @@ function pickCourseCandidate(
   return source[Math.floor(Math.random() * source.length)] ?? null;
 }
 
-export default function FoodMapApp({ dataset }: FoodMapAppProps) {
+export default function FoodMapApp({ dataset, catchtableDataset }: FoodMapAppProps) {
   const searchParams = useSearchParams();
   const desktopSearchRef = useRef<HTMLInputElement | null>(null);
   const mobileSearchRef = useRef<HTMLInputElement | null>(null);
@@ -88,8 +93,10 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
   const [locating, setLocating] = useState(false);
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
   const [addThemeOpen, setAddThemeOpen] = useState(false);
+  const [catchtableImportOpen, setCatchtableImportOpen] = useState(false);
   const [loadedDatasets, setLoadedDatasets] = useState<Record<string, PlacesDataset>>(() => ({
     [dataset.meta.shareId]: dataset,
+    [CATCHTABLE_THEME_ID]: catchtableDataset,
   }));
   const [serverThemes, setServerThemes] = useState<ThemeTabEntry[]>([]);
   const [auditRecords, setAuditRecords] = useState<Record<string, AuditRecord>>({});
@@ -117,6 +124,7 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
     selectedTag,
     selectedSubCategory,
     activeListId,
+    catchtableTheme,
     hideClosed,
     activeThemeId,
     customThemes,
@@ -135,6 +143,7 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
     setSheetSnap,
     setMapTheme,
     setActiveListId,
+    setCatchtableTheme,
     setActiveThemeId,
     addCustomTheme,
     removeCustomTheme,
@@ -241,6 +250,20 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
         .catch(() => {
           // ignore transient network errors
         });
+
+      fetch('/api/catchtable', { cache: 'no-store' })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (active && data?.dataset?.meta?.shareId === CATCHTABLE_THEME_ID) {
+            setLoadedDatasets((prev) => ({
+              ...prev,
+              [CATCHTABLE_THEME_ID]: data.dataset as PlacesDataset,
+            }));
+          }
+        })
+        .catch(() => {
+          // ignore transient network errors
+        });
     };
 
     syncServerState();
@@ -294,6 +317,12 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
         setThemeError(null);
         const results = await Promise.allSettled(
           missing.map(async (t) => {
+            if (t.id === CATCHTABLE_THEME_ID) {
+              const res = await fetch('/api/catchtable', { cache: 'no-store' });
+              if (!res.ok) throw new Error(`Failed ${t.name}`);
+              const data = await res.json();
+              return data.dataset as PlacesDataset;
+            }
             const input = t.sourceUrl || t.id;
             const res = await fetch(`/api/naver-list?input=${encodeURIComponent(input)}`);
             if (!res.ok) throw new Error(`Failed ${t.name}`);
@@ -360,6 +389,7 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             manualOverride: {
+              auditKey: getAuditKey(place),
               naverSid: place.naverSid,
               status,
             },
@@ -382,6 +412,61 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
       }
     },
     [showToast]
+  );
+
+  const loadCatchtableDataset = useCallback(
+    async (options?: { selectPlaceId?: string; skipViewport?: boolean }) => {
+      setThemeLoading(true);
+      setThemeError(null);
+      try {
+        const res = await fetch('/api/catchtable', { cache: 'no-store' });
+        const data = await res.json();
+        if (!res.ok || !data?.dataset) {
+          throw new Error(data?.error || '캐치테이블 목록을 불러오지 못했습니다.');
+        }
+        const loaded = data.dataset as PlacesDataset;
+        setLoadedDatasets((prev) => ({
+          ...prev,
+          [CATCHTABLE_THEME_ID]: loaded,
+        }));
+        if (options?.selectPlaceId) {
+          const found = loaded.places.find(
+            (p) => p.id === options.selectPlaceId || p.naverSid === options.selectPlaceId
+          );
+          if (found) {
+            selectPlace(found.id, { lat: found.lat, lng: found.lng, zoom: 14 });
+            return;
+          }
+        }
+        if (!options?.skipViewport) {
+          const vp = getDatasetViewport(loaded.places);
+          requestFocus(vp.lat, vp.lng, vp.zoom);
+        }
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : '캐치테이블 목록을 불러오지 못했습니다.';
+        setThemeError(msg);
+        showToast(msg);
+      } finally {
+        setThemeLoading(false);
+      }
+    },
+    [requestFocus, selectPlace, showToast]
+  );
+
+  const handleCatchtableImported = useCallback(
+    (updatedDataset: PlacesDataset, addedCount: number) => {
+      setLoadedDatasets((prev) => ({
+        ...prev,
+        [CATCHTABLE_THEME_ID]: updatedDataset,
+      }));
+      selectPlace(null);
+      resetFilters();
+      setActiveThemeId(CATCHTABLE_THEME_ID);
+      const vp = getDatasetViewport(updatedDataset.places);
+      requestFocus(vp.lat, vp.lng, vp.zoom);
+      showToast(`캐치테이블 업소 ${addedCount}곳을 서버에 일괄 등록했습니다.`);
+    },
+    [requestFocus, resetFilters, selectPlace, setActiveThemeId, showToast]
   );
 
   const loadThemeDataset = useCallback(
@@ -481,6 +566,23 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
         return;
       }
 
+      if (theme.id === CATCHTABLE_THEME_ID) {
+        if (activeThemeId !== CATCHTABLE_THEME_ID) {
+          selectPlace(null);
+          resetFilters();
+          setActiveThemeId(CATCHTABLE_THEME_ID);
+          setThemeError(null);
+        }
+        const cached = loadedDatasets[CATCHTABLE_THEME_ID];
+        if (cached) {
+          const vp = getDatasetViewport(cached.places);
+          requestFocus(vp.lat, vp.lng, vp.zoom);
+        } else {
+          void loadCatchtableDataset();
+        }
+        return;
+      }
+
       if (theme.id === activeThemeId && loadedDatasets[theme.id]) {
         const vp = getDatasetViewport(loadedDatasets[theme.id].places);
         requestFocus(vp.lat, vp.lng, vp.zoom);
@@ -508,6 +610,7 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
       setActiveThemeId,
       loadThemeDataset,
       loadUnifiedDatasets,
+      loadCatchtableDataset,
     ]
   );
 
@@ -544,7 +647,7 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
       if (activeThemeId === themeId) {
         selectPlace(null);
         resetFilters();
-        setActiveThemeId(BUILTIN_THEMES[1].id);
+        setActiveThemeId(DEFAULT_THEME_ID);
         const vp = getDatasetViewport(dataset.places);
         requestFocus(vp.lat, vp.lng, vp.zoom);
       }
@@ -574,6 +677,7 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
     const q = searchParams.get('q');
     const cat = searchParams.get('cat');
     const qCuisine = searchParams.get('cuisine');
+    const qCtTheme = searchParams.get('ctTheme');
     const qSido = searchParams.get('sido');
     const qSigungu = searchParams.get('sigungu');
     const qPlace = searchParams.get('place');
@@ -586,8 +690,17 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
     if (qCuisine && VALID_CUISINES.has(qCuisine as FoodCuisine)) {
       setFoodCuisine(qCuisine as FoodCuisine);
     }
+    if (qCtTheme) setCatchtableTheme(qCtTheme);
     if (qSido) setSido(qSido);
     if (qSigungu) setSigungu(qSigungu);
+
+    if (qShare === CATCHTABLE_THEME_ID) {
+      setActiveThemeId(CATCHTABLE_THEME_ID);
+      void Promise.resolve().then(() =>
+        loadCatchtableDataset({ selectPlaceId: qPlace || undefined })
+      );
+      return;
+    }
 
     if (qShare === UNIFIED_THEME_ID) {
       setActiveThemeId(UNIFIED_THEME_ID);
@@ -663,9 +776,11 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
     setFoodCuisine,
     setSido,
     setSigungu,
+    setCatchtableTheme,
     setActiveThemeId,
     addCustomTheme,
     loadUnifiedDatasets,
+    loadCatchtableDataset,
     requestFocus,
     showToast,
     selectPlace,
@@ -685,9 +800,10 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
     if (searchQuery.trim()) params.set('q', searchQuery.trim());
     if (categoryGroup !== 'ALL') params.set('cat', categoryGroup);
     if (categoryGroup === 'FOOD' && foodCuisine !== 'ALL') params.set('cuisine', foodCuisine);
+    if (catchtableTheme !== 'ALL') params.set('ctTheme', catchtableTheme);
     if (sido !== 'ALL') params.set('sido', sido);
     if (sigungu !== 'ALL') params.set('sigungu', sigungu);
-    if (selectedPlace) params.set('place', selectedPlace.naverSid);
+    if (selectedPlace) params.set('place', selectedPlace.naverSid || selectedPlace.id);
 
     const qs = params.toString();
     const nextUrl = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
@@ -699,6 +815,7 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
     searchQuery,
     categoryGroup,
     foodCuisine,
+    catchtableTheme,
     sido,
     sigungu,
     selectedPlace,
@@ -718,7 +835,8 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
           (isDesktop ? desktopSearchRef.current : mobileSearchRef.current)?.focus();
         }, 0);
       } else if (e.key === 'Escape') {
-        if (addThemeOpen) setAddThemeOpen(false);
+        if (catchtableImportOpen) setCatchtableImportOpen(false);
+        else if (addThemeOpen) setAddThemeOpen(false);
         else if (
           studioMode === 'event-course' ||
           studioMode === 'event-stamp' ||
@@ -731,7 +849,7 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [addThemeOpen, studioMode, mobileFilterOpen, selectedPlaceId, inspectorOpen, setInspectorOpen, setStudioMode, selectPlace]);
+  }, [addThemeOpen, catchtableImportOpen, studioMode, mobileFilterOpen, selectedPlaceId, inspectorOpen, setInspectorOpen, setStudioMode, selectPlace]);
 
   const handleLocateUser = useCallback(() => {
     if (!navigator.geolocation) {
@@ -813,6 +931,12 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
       if (sigungu !== 'ALL' && place.sigungu !== sigungu) continue;
       if (selectedTag !== 'ALL' && !(place.curation?.tags || []).includes(selectedTag)) continue;
       if (selectedSubCategory !== 'ALL' && place.subCategory !== selectedSubCategory) continue;
+      if (
+        catchtableTheme !== 'ALL' &&
+        !(place.themeBadges || []).includes(catchtableTheme)
+      ) {
+        continue;
+      }
       if (collectionFilter === 'FAVORITES' && !favSet.has(place.id)) continue;
       if (collectionFilter === 'VISITED' && !visSet.has(place.id)) continue;
       if (boundsFilter && !isWithinBounds(place, boundsFilter)) continue;
@@ -825,7 +949,8 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
 
       if (q) {
         const tagText = (place.curation?.tags || []).join(' ');
-        const haystack = `${place.name} ${place.address} ${place.sido} ${place.sigungu} ${place.category} ${place.subCategory || ''} ${tagText}`.toLowerCase();
+        const badgeText = (place.themeBadges || []).join(' ');
+        const haystack = `${place.name} ${place.address} ${place.sido} ${place.sigungu} ${place.category} ${place.subCategory || ''} ${tagText} ${badgeText} ${place.chefName || ''}`.toLowerCase();
         if (!haystack.includes(q)) continue;
       }
 
@@ -859,6 +984,7 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
     sigungu,
     selectedTag,
     selectedSubCategory,
+    catchtableTheme,
     collectionFilter,
     boundsFilter,
     auditRecords,
@@ -1158,6 +1284,9 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
                   onClick={() => handleSwitchTheme(theme)}
                   className="inline-flex items-center gap-1.5 px-2.5 py-1.5"
                 >
+                  {theme.id === CATCHTABLE_THEME_ID && (
+                    <span className="h-2 w-2 shrink-0 rounded-full bg-[#FF5A36]" />
+                  )}
                   <span className="max-w-[170px] truncate">{theme.name}</span>
                   {theme.count !== undefined && (
                     <span
@@ -1176,10 +1305,12 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
                     onClick={() =>
                       theme.id === UNIFIED_THEME_ID
                         ? void loadUnifiedDatasets({ force: true })
-                        : void loadThemeDataset(theme.sourceUrl || theme.id, { force: true })
+                        : theme.id === CATCHTABLE_THEME_ID
+                          ? void loadCatchtableDataset()
+                          : void loadThemeDataset(theme.sourceUrl || theme.id, { force: true })
                     }
                     disabled={themeLoading}
-                    title="네이버 리스트 새로고침"
+                    title="리스트 새로고침"
                     aria-label="리스트 새로고침"
                     className="mr-1 rounded p-1 text-[#C5F955] hover:bg-[#C5F955]/20 disabled:opacity-50"
                   >
@@ -1203,15 +1334,29 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
           })}
         </div>
 
-        <button
-          type="button"
-          onClick={() => setAddThemeOpen(true)}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#2D2D35] bg-[#1E1E24] px-2.5 py-1.5 text-xs font-semibold text-[#C5F955] transition hover:border-[#C5F955] hover:bg-[#C5F955]/10"
-        >
-          <FolderPlus className="h-3.5 w-3.5" />
-          <span className="hidden sm:inline">네이버 리스트 추가</span>
-          <span className="sm:hidden">리스트 추가</span>
-        </button>
+        <div className="flex shrink-0 items-center gap-1.5">
+          {activeThemeId === CATCHTABLE_THEME_ID && (
+            <button
+              type="button"
+              onClick={() => setCatchtableImportOpen(true)}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#FF5A36]/55 bg-[#FF5A36]/15 px-2.5 py-1.5 text-xs font-semibold text-[#FF8A65] transition hover:border-[#FF5A36] hover:bg-[#FF5A36]/25"
+            >
+              <UtensilsCrossed className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">캐치테이블 일괄 등록</span>
+              <span className="sm:hidden">일괄 등록</span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setAddThemeOpen(true)}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#2D2D35] bg-[#1E1E24] px-2.5 py-1.5 text-xs font-semibold text-[#C5F955] transition hover:border-[#C5F955] hover:bg-[#C5F955]/10"
+          >
+            <FolderPlus className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">네이버 리스트 추가</span>
+            <span className="sm:hidden">리스트 추가</span>
+          </button>
+        </div>
       </div>
 
       {/* Main Studio Split: Left Icon Rail + Center Map Viewport + Right Collapsible Inspector */}
@@ -1320,7 +1465,9 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
                 onClick={() =>
                   activeThemeId === UNIFIED_THEME_ID
                     ? void loadUnifiedDatasets({ force: true })
-                    : void loadThemeDataset(activeTheme?.sourceUrl || activeThemeId, { force: true })
+                    : activeThemeId === CATCHTABLE_THEME_ID
+                      ? void loadCatchtableDataset()
+                      : void loadThemeDataset(activeTheme?.sourceUrl || activeThemeId, { force: true })
                 }
                 className="rounded bg-red-500/20 px-2 py-0.5 font-semibold text-white hover:bg-red-500/35"
               >
@@ -1497,6 +1644,13 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
         open={addThemeOpen}
         onClose={() => setAddThemeOpen(false)}
         onThemeLoaded={handleThemeLoadedFromModal}
+      />
+
+      {/* Bulk CatchTable Import Modal */}
+      <CatchtableImportModal
+        open={catchtableImportOpen}
+        onClose={() => setCatchtableImportOpen(false)}
+        onImported={handleCatchtableImported}
       />
 
       {/* Toast Notification */}

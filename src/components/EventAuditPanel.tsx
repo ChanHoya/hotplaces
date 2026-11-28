@@ -2,7 +2,7 @@
 
 import { CheckCircle2, ExternalLink, Loader2, Play, RotateCcw, ShieldAlert, Square, X } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
-import { resolvePlaceAudit } from '@/lib/categories';
+import { getAuditKey, resolvePlaceAudit } from '@/lib/categories';
 import { useAppStore } from '@/store/useAppStore';
 import { AuditRecord, Place } from '@/types/place';
 
@@ -85,8 +85,11 @@ export default function EventAuditPanel({
           signal: controller.signal,
           body: JSON.stringify({
             places: slice.map((p) => ({
+              auditKey: getAuditKey(p),
               naverSid: p.naverSid,
               name: p.name,
+              lat: p.lat,
+              lng: p.lng,
               available: p.available,
               mismatchDetails: p.mismatchDetails,
             })),

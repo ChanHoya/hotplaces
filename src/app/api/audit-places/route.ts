@@ -11,10 +11,80 @@ const MOBILE_UA =
   'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
 
 interface AuditInputItem {
-  naverSid: string;
+  auditKey?: string;
+  naverSid?: string;
   name?: string;
+  lat?: number;
+  lng?: number;
   available?: boolean;
   mismatchDetails?: string[];
+}
+
+function normalizeFuzzyName(str: string): string {
+  return (str || '').toLowerCase().replace(/[\s()[\]·\-_&]/g, '');
+}
+
+async function checkNonNaverViaKakao(item: AuditInputItem, now: string): Promise<AuditRecord> {
+  const apiKey = process.env.KAKAO_REST_API_KEY?.trim();
+  if (!apiKey || !item.name) {
+    return {
+      status: 'SUSPECT',
+      reason: '수동 확인 필요 (네이버 ID 없음)',
+      checkedAt: now,
+    };
+  }
+
+  try {
+    const url = new URL('https://dapi.kakao.com/v2/local/search/keyword.json');
+    url.searchParams.set('query', item.name);
+    if (typeof item.lng === 'number' && typeof item.lat === 'number') {
+      url.searchParams.set('x', String(item.lng));
+      url.searchParams.set('y', String(item.lat));
+      url.searchParams.set('radius', '450');
+    }
+    url.searchParams.set('size', '5');
+
+    const res = await fetch(url, {
+      headers: { Authorization: `KakaoAK ${apiKey}` },
+      signal: AbortSignal.timeout(5000),
+    });
+
+    if (!res.ok) {
+      return {
+        status: 'SUSPECT',
+        reason: `카카오 응답 이상 (HTTP ${res.status})`,
+        checkedAt: now,
+      };
+    }
+
+    const data = (await res.json()) as { documents?: Array<{ place_name?: string }> };
+    const docs = Array.isArray(data?.documents) ? data.documents : [];
+    const targetNorm = normalizeFuzzyName(item.name);
+    const matched = docs.some((d) => {
+      const dn = normalizeFuzzyName(d.place_name || '');
+      return dn === targetNorm || dn.includes(targetNorm) || targetNorm.includes(dn);
+    });
+
+    if (matched) {
+      return {
+        status: 'OPEN',
+        reason: '카카오 로컬 정상 확인',
+        checkedAt: now,
+      };
+    }
+
+    return {
+      status: 'CLOSED',
+      reason: '카카오 로컬 미검색 · 폐업/이전 의심',
+      checkedAt: now,
+    };
+  } catch {
+    return {
+      status: 'SUSPECT',
+      reason: '응답 지연 · 재확인 필요',
+      checkedAt: now,
+    };
+  }
 }
 
 async function checkSinglePlace(item: AuditInputItem): Promise<AuditRecord> {
@@ -28,7 +98,12 @@ async function checkSinglePlace(item: AuditInputItem): Promise<AuditRecord> {
     };
   }
 
-  const sid = encodeURIComponent(item.naverSid);
+  const rawSid = (item.naverSid || '').trim();
+  if (!rawSid || !/^\d{5,15}$/.test(rawSid)) {
+    return checkNonNaverViaKakao(item, now);
+  }
+
+  const sid = encodeURIComponent(rawSid);
   try {
     const res = await fetch(`https://m.place.naver.com/place/${sid}/home`, {
       redirect: 'follow',
@@ -95,7 +170,12 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
   let body: {
-    manualOverride?: { naverSid?: string; status?: 'OPEN' | 'CLOSED'; reason?: string };
+    manualOverride?: {
+      auditKey?: string;
+      naverSid?: string;
+      status?: 'OPEN' | 'CLOSED';
+      reason?: string;
+    };
     places?: AuditInputItem[];
   };
 
@@ -109,16 +189,16 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    if (body?.manualOverride?.naverSid) {
-      const sid = String(body.manualOverride.naverSid).trim();
-      const status = body.manualOverride.status === 'CLOSED' ? 'CLOSED' : 'OPEN';
+    const overrideKey = (body?.manualOverride?.auditKey || body?.manualOverride?.naverSid || '').trim();
+    if (overrideKey) {
+      const status = body.manualOverride!.status === 'CLOSED' ? 'CLOSED' : 'OPEN';
       const reason =
-        body.manualOverride.reason?.trim() ||
+        body.manualOverride!.reason?.trim() ||
         (status === 'CLOSED' ? '사용자 폐업 신고' : '사용자 정상 복구');
 
       const { records, storage } = await mergeAuditRecords(
         {
-          [sid]: {
+          [overrideKey]: {
             status,
             reason,
             checkedAt: new Date().toISOString(),
@@ -132,7 +212,11 @@ export async function POST(request: NextRequest) {
 
     const rawPlaces = Array.isArray(body?.places) ? body.places : [];
     const batch = rawPlaces
-      .filter((p) => p && typeof p.naverSid === 'string' && /^[0-9a-zA-Z_-]{3,40}$/.test(p.naverSid))
+      .map((p) => ({
+        item: p,
+        key: (p?.auditKey || p?.naverSid || '').trim(),
+      }))
+      .filter(({ key }) => /^[0-9a-zA-Z_-]{3,64}$/.test(key))
       .slice(0, 25);
 
     if (batch.length === 0) {
@@ -147,13 +231,13 @@ export async function POST(request: NextRequest) {
     for (let i = 0; i < batch.length; i += CONCURRENCY) {
       const slice = batch.slice(i, i + CONCURRENCY);
       const settled = await Promise.all(
-        slice.map(async (item) => ({
-          sid: item.naverSid,
+        slice.map(async ({ item, key }) => ({
+          key,
           record: await checkSinglePlace(item),
         }))
       );
-      for (const { sid, record } of settled) {
-        updates[sid] = record;
+      for (const { key, record } of settled) {
+        updates[key] = record;
       }
     }
 

@@ -88,6 +88,24 @@ export default function PlaceCard({
             <span className="truncate">{place.address || `${place.sido} ${place.sigungu}`}</span>
           </p>
 
+          {(place.themeBadges?.length || 0) > 0 && (
+            <div className="mt-1.5 flex flex-wrap gap-1">
+              {place.themeBadges!.map((badge) => (
+                <span
+                  key={badge}
+                  className="rounded border border-[#FF5A36]/40 bg-[#FF5A36]/15 px-1.5 py-0.5 text-[10px] font-bold text-[#FF8A65]"
+                >
+                  {badge}
+                </span>
+              ))}
+              {place.chefName && (
+                <span className="rounded bg-[#1E1E24] px-1.5 py-0.5 text-[10px] font-medium text-[#D4D4D8]">
+                  {place.chefName}
+                </span>
+              )}
+            </div>
+          )}
+
           {tags.length > 0 && (
             <div className="mt-1.5 flex flex-wrap gap-1">
               {tags.map((tag) => (

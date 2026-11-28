@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "sync:places": "node scripts/sync-places.mjs",
-    "enrich:places": "node scripts/enrich-places.mjs"
+    "enrich:places": "node scripts/enrich-places.mjs",
+    "sync:catchtable": "node scripts/sync-catchtable.mjs"
   },
   "dependencies": {
     "@vercel/blob": "^2.9.0",

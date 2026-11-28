@@ -34,6 +34,7 @@ export default function FilterBar({
     selectedTag,
     selectedSubCategory,
     activeListId,
+    catchtableTheme,
     favorites,
     visited,
     setCategoryGroup,
@@ -44,6 +45,7 @@ export default function FilterBar({
     setSortBy,
     setSelectedTag,
     setSelectedSubCategory,
+    setCatchtableTheme,
     resetFilters,
   } = useAppStore();
 
@@ -65,6 +67,7 @@ export default function FilterBar({
   const sigunguMap = new Map<string, number>();
   const tagMap = new Map<string, number>();
   const subCatMap = new Map<string, number>();
+  const themeBadgeMap = new Map<string, number>();
 
   for (const p of allPlaces) {
     categoryCounts[p.categoryGroup] += 1;
@@ -80,6 +83,9 @@ export default function FilterBar({
     for (const tag of p.curation?.tags || []) {
       tagMap.set(tag, (tagMap.get(tag) || 0) + 1);
     }
+    for (const badge of p.themeBadges || []) {
+      themeBadgeMap.set(badge, (themeBadgeMap.get(badge) || 0) + 1);
+    }
     if (p.subCategory && (categoryGroup === 'ALL' || p.categoryGroup === categoryGroup)) {
       subCatMap.set(p.subCategory, (subCatMap.get(p.subCategory) || 0) + 1);
     }
@@ -89,6 +95,7 @@ export default function FilterBar({
   const sigunguOptions = Array.from(sigunguMap.entries()).sort((a, b) => b[1] - a[1]);
   const tagOptions = Array.from(tagMap.entries()).sort((a, b) => b[1] - a[1]);
   const subCatOptions = Array.from(subCatMap.entries()).sort((a, b) => b[1] - a[1]);
+  const themeBadgeOptions = Array.from(themeBadgeMap.entries()).sort((a, b) => b[1] - a[1]);
 
   const hasActiveFilter =
     categoryGroup !== 'ALL' ||
@@ -100,10 +107,60 @@ export default function FilterBar({
     selectedTag !== 'ALL' ||
     selectedSubCategory !== 'ALL' ||
     activeListId !== 'ALL' ||
+    catchtableTheme !== 'ALL' ||
     searchQuery.trim() !== '';
 
   const favCount = mounted ? favorites.length : 0;
   const visitedCount = mounted ? visited.length : 0;
+
+  const renderCatchtableThemeRow = (compact = false) => {
+    if (themeBadgeOptions.length === 0) return null;
+    return (
+      <div
+        className={`pointer-events-auto no-scrollbar flex items-center gap-1 overflow-x-auto ${
+          compact
+            ? 'pb-0.5'
+            : 'rounded-xl border border-[#FF5A36]/35 bg-[#18181C]/95 p-1 shadow-xl backdrop-blur'
+        }`}
+      >
+        <button
+          type="button"
+          onClick={() => setCatchtableTheme('ALL')}
+          className={`inline-flex shrink-0 items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${
+            catchtableTheme === 'ALL'
+              ? 'bg-[#FF5A36] text-white'
+              : compact
+                ? 'border border-[#27272F] bg-[#121215] text-[#D4D4D8] hover:border-[#FF5A36]/60'
+                : 'text-[#D4D4D8] hover:bg-[#25252C] hover:text-white'
+          }`}
+        >
+          <span>캐치테이블 전체</span>
+        </button>
+        {themeBadgeOptions.map(([badge, count]) => {
+          const active = catchtableTheme === badge;
+          return (
+            <button
+              key={badge}
+              type="button"
+              onClick={() => setCatchtableTheme(active ? 'ALL' : badge)}
+              className={`inline-flex shrink-0 items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${
+                active
+                  ? 'bg-[#FF5A36] text-white'
+                  : compact
+                    ? 'border border-[#27272F] bg-[#121215] text-[#D4D4D8] hover:border-[#FF5A36]/60'
+                    : 'text-[#D4D4D8] hover:bg-[#25252C] hover:text-white'
+              }`}
+            >
+              <span>{badge}</span>
+              <span className={`font-mono text-[10px] ${active ? 'text-white/85' : 'text-[#A1A1AA]'}`}>
+                {count}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    );
+  };
 
   const renderCuisineRow = (compact = false) => {
     if (categoryGroup !== 'FOOD') return null;
@@ -220,6 +277,9 @@ export default function FilterBar({
           </div>
         </div>
 
+        {themeBadgeOptions.length > 0 && (
+          <div className="flex flex-wrap gap-1.5">{renderCatchtableThemeRow(false)}</div>
+        )}
         {categoryGroup === 'FOOD' && <div className="inline-flex max-w-full">{renderCuisineRow(false)}</div>}
       </div>
     );
@@ -259,12 +319,18 @@ export default function FilterBar({
               );
             })}
           </div>
+          {renderCatchtableThemeRow(true)}
           {renderCuisineRow(true)}
         </>
       )}
 
-      {/* Cuisine chips inside desktop inspector when FOOD is active */}
-      {variant === 'inspector' && renderCuisineRow(true)}
+      {/* Theme & Cuisine chips inside desktop inspector */}
+      {variant === 'inspector' && (
+        <>
+          {renderCatchtableThemeRow(true)}
+          {renderCuisineRow(true)}
+        </>
+      )}
 
       {/* Curation tag chips */}
       {tagOptions.length > 0 && (

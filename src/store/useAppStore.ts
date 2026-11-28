@@ -14,6 +14,8 @@ import {
 export type CollectionFilter = 'ALL' | 'FAVORITES' | 'VISITED';
 
 export const UNIFIED_THEME_ID = '__unified__';
+export const CATCHTABLE_THEME_ID = '__catchtable__';
+export const DEFAULT_THEME_ID = '7dd3ac3f3d284d7cb2557aa3615bdde7';
 
 export const BUILTIN_THEMES: ThemeTabEntry[] = [
   {
@@ -24,7 +26,15 @@ export const BUILTIN_THEMES: ThemeTabEntry[] = [
     isStatic: false,
   },
   {
-    id: '7dd3ac3f3d284d7cb2557aa3615bdde7',
+    id: CATCHTABLE_THEME_ID,
+    name: '캐치테이블',
+    memo: '흑백요리사(시즌 1·2) · 미쉐린 가이드 · 블루리본 전국 큐레이션',
+    externalLink: 'https://app.catchtable.co.kr/',
+    isBuiltin: true,
+    isStatic: false,
+  },
+  {
+    id: DEFAULT_THEME_ID,
     name: '수도권 맛집',
     memo: '경기·인천 드라이브 맛집 & 카페 큐레이션',
     isBuiltin: true,
@@ -86,6 +96,7 @@ interface AppState {
   selectedTag: 'ALL' | string;
   selectedSubCategory: 'ALL' | string;
   activeListId: 'ALL' | string;
+  catchtableTheme: 'ALL' | string;
   hideClosed: boolean;
 
   // Dynamic theme tabs
@@ -116,6 +127,7 @@ interface AppState {
   setSelectedTag: (tag: string) => void;
   setSelectedSubCategory: (sub: string) => void;
   setActiveListId: (listId: string) => void;
+  setCatchtableTheme: (theme: string) => void;
   setHideClosed: (hide: boolean) => void;
   setActiveThemeId: (id: string) => void;
   addCustomTheme: (theme: ThemeTabEntry, activate?: boolean) => void;
@@ -153,9 +165,10 @@ export const useAppStore = create<AppState>()(
       selectedTag: 'ALL',
       selectedSubCategory: 'ALL',
       activeListId: 'ALL',
+      catchtableTheme: 'ALL',
       hideClosed: true,
 
-      activeThemeId: BUILTIN_THEMES[1].id,
+      activeThemeId: DEFAULT_THEME_ID,
       customThemes: [],
 
       favorites: [],
@@ -207,6 +220,7 @@ export const useAppStore = create<AppState>()(
       setSelectedTag: (selectedTag) => set({ selectedTag }),
       setSelectedSubCategory: (selectedSubCategory) => set({ selectedSubCategory }),
       setActiveListId: (activeListId) => set({ activeListId }),
+      setCatchtableTheme: (catchtableTheme) => set({ catchtableTheme }),
       setHideClosed: (hideClosed) => set({ hideClosed }),
       setActiveThemeId: (activeThemeId) => set({ activeThemeId }),
 
@@ -231,7 +245,7 @@ export const useAppStore = create<AppState>()(
           const nextCustom = state.customThemes.filter((t) => t.id !== id);
           return {
             customThemes: nextCustom,
-            activeThemeId: state.activeThemeId === id ? BUILTIN_THEMES[1].id : state.activeThemeId,
+            activeThemeId: state.activeThemeId === id ? DEFAULT_THEME_ID : state.activeThemeId,
           };
         }),
 
@@ -268,6 +282,7 @@ export const useAppStore = create<AppState>()(
           selectedTag: 'ALL',
           selectedSubCategory: 'ALL',
           activeListId: 'ALL',
+          catchtableTheme: 'ALL',
         }),
 
       toggleFavorite: (id) =>
