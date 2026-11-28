@@ -7,7 +7,11 @@ import { PlacesDataset, ThemeTabEntry } from '@/types/place';
 interface AddThemeModalProps {
   open: boolean;
   onClose: () => void;
-  onThemeLoaded: (theme: ThemeTabEntry, dataset: PlacesDataset) => void;
+  onThemeLoaded: (
+    theme: ThemeTabEntry,
+    dataset: PlacesDataset,
+    serverThemes?: ThemeTabEntry[]
+  ) => void;
 }
 
 export default function AddThemeModal({
@@ -33,30 +37,31 @@ export default function AddThemeModal({
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(`/api/naver-list?input=${encodeURIComponent(trimmed)}`);
+      const res = await fetch('/api/themes', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          input: trimmed,
+          customName: customTitle.trim() || undefined,
+        }),
+      });
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data?.error || '네이버 지도 리스트를 불러오지 못했습니다.');
+        throw new Error(data?.error || '네이버 지도 리스트를 서버에 등록하지 못했습니다.');
       }
 
-      const loaded = data as PlacesDataset;
-      const theme: ThemeTabEntry = {
-        id: loaded.meta.shareId,
-        name: customTitle.trim() || loaded.meta.folderName || '새 테마 리스트',
-        memo: loaded.meta.memo,
-        sourceUrl: loaded.meta.sourceUrl || (/^https?:\/\//i.test(trimmed) ? trimmed : undefined),
-        externalLink: loaded.meta.externalLink,
-        isBuiltin: false,
-        isStatic: false,
-        count: loaded.meta.totalCount,
-      };
+      const loaded = data.dataset as PlacesDataset;
+      const theme = data.theme as ThemeTabEntry;
+      const serverThemes = Array.isArray(data.themes)
+        ? (data.themes as ThemeTabEntry[])
+        : undefined;
 
-      onThemeLoaded(theme, loaded);
+      onThemeLoaded(theme, loaded, serverThemes);
       setUrlInput('');
       setCustomTitle('');
       onClose();
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : '리스트를 불러오는 중 오류가 발생했습니다.');
+      setError(err instanceof Error ? err.message : '리스트를 등록하는 중 오류가 발생했습니다.');
     } finally {
       setLoading(false);
     }
@@ -79,7 +84,7 @@ export default function AddThemeModal({
             <div>
               <h2 className="text-sm font-bold text-white">네이버 지도 리스트 테마 추가</h2>
               <p className="text-[11px] text-[#A1A1AA]">
-                정적 저장 없이 공유 링크를 실시간으로 불러와 새 탭으로 엽니다.
+                추가한 네이버 리스트는 서버에 저장되어 PC·모바일 및 모든 사용자에게 공유됩니다.
               </p>
             </div>
           </div>
@@ -146,7 +151,7 @@ export default function AddThemeModal({
               className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#C5F955] py-2.5 text-xs font-extrabold text-[#111113] hover:opacity-90 disabled:opacity-60"
             >
               {loading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-              {loading ? '불러오는 중...' : '테마 탭 추가'}
+              {loading ? '서버 등록 중...' : '서버에 등록 & 열기'}
             </button>
           </div>
         </form>

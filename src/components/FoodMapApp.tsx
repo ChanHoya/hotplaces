@@ -56,8 +56,10 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
   const [loadedDatasets, setLoadedDatasets] = useState<Record<string, PlacesDataset>>(() => ({
     [dataset.meta.shareId]: dataset,
   }));
+  const [serverThemes, setServerThemes] = useState<ThemeTabEntry[]>([]);
   const [themeLoading, setThemeLoading] = useState(false);
   const [themeError, setThemeError] = useState<string | null>(null);
+  const lastThemesSyncRef = useRef<number>(0);
   const [toast, setToast] = useState<string | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -113,8 +115,25 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
   }, []);
 
   const allThemes: ThemeTabEntry[] = useMemo(() => {
-    const base = [...BUILTIN_THEMES, ...(mounted ? customThemes : [])];
-    return base.map((t) => {
+    const merged: ThemeTabEntry[] = [...BUILTIN_THEMES];
+    const seen = new Set(merged.map((t) => t.id));
+
+    for (const t of serverThemes) {
+      if (!seen.has(t.id)) {
+        seen.add(t.id);
+        merged.push(t);
+      }
+    }
+    if (mounted) {
+      for (const t of customThemes) {
+        if (!seen.has(t.id)) {
+          seen.add(t.id);
+          merged.push(t);
+        }
+      }
+    }
+
+    return merged.map((t) => {
       const ds = loadedDatasets[t.id];
       return ds
         ? {
@@ -126,7 +145,37 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
           }
         : t;
     });
-  }, [mounted, customThemes, loadedDatasets]);
+  }, [mounted, serverThemes, customThemes, loadedDatasets]);
+
+  // Sync shared server themes on mount and when tab becomes visible
+  useEffect(() => {
+    let active = true;
+    const syncThemes = () => {
+      const now = Date.now();
+      if (now - lastThemesSyncRef.current < 15000) return;
+      lastThemesSyncRef.current = now;
+      fetch('/api/themes', { cache: 'no-store' })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (active && Array.isArray(data?.themes)) {
+            setServerThemes(data.themes as ThemeTabEntry[]);
+          }
+        })
+        .catch(() => {
+          // ignore transient network errors
+        });
+    };
+
+    syncThemes();
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') syncThemes();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      active = false;
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, []);
 
   const activeDataset = loadedDatasets[activeThemeId] || dataset;
   const activeTheme = allThemes.find((t) => t.id === activeThemeId) || allThemes[0];
@@ -239,18 +288,60 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
     [activeThemeId, loadedDatasets, requestFocus, selectPlace, resetFilters, setActiveThemeId, loadThemeDataset]
   );
 
-  const handleThemeLoadedFromModal = (theme: ThemeTabEntry, loaded: PlacesDataset) => {
+  const handleThemeLoadedFromModal = (
+    theme: ThemeTabEntry,
+    loaded: PlacesDataset,
+    nextServerThemes?: ThemeTabEntry[]
+  ) => {
     setLoadedDatasets((prev) => ({
       ...prev,
       [loaded.meta.shareId]: loaded,
     }));
+    if (nextServerThemes) {
+      setServerThemes(nextServerThemes);
+    } else if (!BUILTIN_THEMES.some((t) => t.id === theme.id)) {
+      setServerThemes((prev) =>
+        prev.some((t) => t.id === theme.id)
+          ? prev.map((t) => (t.id === theme.id ? theme : t))
+          : [...prev, theme]
+      );
+    }
     selectPlace(null);
     resetFilters();
-    addCustomTheme(theme, true);
+    setActiveThemeId(theme.id);
     const vp = getDatasetViewport(loaded.places);
     requestFocus(vp.lat, vp.lng, vp.zoom);
-    showToast(`"${theme.name}" (${loaded.meta.totalCount}곳) 테마 탭을 추가했습니다.`);
+    showToast(`"${theme.name}" (${loaded.meta.totalCount}곳) 테마를 서버에 등록했습니다.`);
   };
+
+  const handleRemoveTheme = useCallback(
+    async (themeId: string) => {
+      removeCustomTheme(themeId);
+      setServerThemes((prev) => prev.filter((t) => t.id !== themeId));
+      if (activeThemeId === themeId) {
+        selectPlace(null);
+        resetFilters();
+        setActiveThemeId(BUILTIN_THEMES[0].id);
+        const vp = getDatasetViewport(dataset.places);
+        requestFocus(vp.lat, vp.lng, vp.zoom);
+      }
+      try {
+        const res = await fetch(`/api/themes?id=${encodeURIComponent(themeId)}`, {
+          method: 'DELETE',
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data?.themes)) {
+            setServerThemes(data.themes as ThemeTabEntry[]);
+          }
+        }
+      } catch {
+        // ignore network errors
+      }
+      showToast('테마 탭을 삭제했습니다.');
+    },
+    [activeThemeId, dataset.places, removeCustomTheme, selectPlace, resetFilters, setActiveThemeId, requestFocus, showToast]
+  );
 
   // Initialize filter, theme (?share=), & selected place (?place=) from URL query params once
   useEffect(() => {
@@ -737,7 +828,7 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
                 {!theme.isBuiltin && (
                   <button
                     type="button"
-                    onClick={() => removeCustomTheme(theme.id)}
+                    onClick={() => void handleRemoveTheme(theme.id)}
                     title="테마 탭 제거"
                     aria-label={`${theme.name} 탭 제거`}
                     className="mr-1 rounded p-1 text-[#A1A1AA] hover:bg-[#27272F] hover:text-white"
