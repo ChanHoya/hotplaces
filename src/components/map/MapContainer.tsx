@@ -4,7 +4,7 @@ import dynamic from 'next/dynamic';
 import { Compass, Crosshair, KeyRound, RotateCcw, Search } from 'lucide-react';
 import { ReactNode, useState } from 'react';
 import { useAppStore } from '@/store/useAppStore';
-import { MapTheme, Place } from '@/types/place';
+import { CourseRoute, MapTheme, Place } from '@/types/place';
 import KakaoMapView from './KakaoMapView';
 import KakaoSetupModal from './KakaoSetupModal';
 
@@ -20,6 +20,7 @@ const PreviewMapView = dynamic(() => import('./PreviewMapView'), {
 interface MapContainerProps {
   places: Place[];
   selectedPlace?: Place | null;
+  courseRoute?: CourseRoute | null;
   mapTheme: MapTheme;
   onLocateUser: () => void;
   locating: boolean;
@@ -32,6 +33,7 @@ const KAKAO_MAP_KEY = process.env.NEXT_PUBLIC_KAKAO_MAP_KEY?.trim() || '';
 export default function MapContainer({
   places,
   selectedPlace,
+  courseRoute,
   mapTheme,
   onLocateUser,
   locating,
@@ -82,6 +84,7 @@ export default function MapContainer({
           hoveredPlaceId={hoveredPlaceId}
           userLocation={userLocation}
           focusRequest={focusRequest}
+          courseRoute={courseRoute}
           mapTheme={mapTheme}
           onSelectPlace={handleSelectPlace}
           onBoundsChange={setLiveBounds}
@@ -95,6 +98,7 @@ export default function MapContainer({
           hoveredPlaceId={hoveredPlaceId}
           userLocation={userLocation}
           focusRequest={focusRequest}
+          courseRoute={courseRoute}
           mapTheme={mapTheme}
           onSelectPlace={handleSelectPlace}
           onBoundsChange={setLiveBounds}

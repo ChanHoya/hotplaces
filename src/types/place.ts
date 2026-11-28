@@ -94,3 +94,10 @@ export type SheetSnap = 'closed' | 'half' | 'full';
 export type MapTheme = 'dark' | 'light';
 
 export type StudioMode = 'map' | 'saved' | 'event-course' | 'event-stamp';
+
+export interface CourseRoute {
+  main: Place;
+  companion: Place | null;
+  distanceKm?: number;
+  fitNonce: number;
+}

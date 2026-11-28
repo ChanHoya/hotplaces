@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { getCategoryMeta, getMarkerSvgDataUrl } from '@/lib/categories';
+import { estimateDriveMinutes, formatDistance } from '@/lib/geo';
 import { loadKakaoMapsSdk } from '@/lib/kakao-loader';
 import type {
   KakaoCustomOverlay,
@@ -10,8 +11,9 @@ import type {
   KakaoMarker,
   KakaoMarkerClusterer,
   KakaoMarkerImage,
+  KakaoPolyline,
 } from '@/types/kakao';
-import { CategoryGroup, Place } from '@/types/place';
+import { CategoryGroup, CourseRoute, Place } from '@/types/place';
 import { MapViewProps } from './types';
 
 interface KakaoMapViewProps extends MapViewProps {
@@ -35,6 +37,38 @@ function escapeHtml(text: string): string {
     .replaceAll("'", '&#39;');
 }
 
+function createCoursePinElement(
+  stepNum: 1 | 2,
+  place: Place,
+  accentColor: string,
+  onClick: () => void
+): HTMLButtonElement {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.style.cssText =
+    'display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 5px;border-radius:9999px;background:#141418;color:#F4F4F5;font-size:12px;font-weight:700;white-space:nowrap;border:2px solid ' +
+    accentColor +
+    ';box-shadow:0 6px 18px rgba(0,0,0,0.55);cursor:pointer;transform:translateY(-6px);';
+
+  const badge = document.createElement('span');
+  badge.textContent = String(stepNum);
+  badge.style.cssText =
+    'display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:9999px;background:' +
+    accentColor +
+    ';color:#111113;font-size:11px;font-weight:900;';
+
+  const title = document.createElement('span');
+  title.textContent = place.name;
+
+  btn.appendChild(badge);
+  btn.appendChild(title);
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    onClick();
+  });
+  return btn;
+}
+
 export default function KakaoMapView({
   appKey,
   places,
@@ -43,6 +77,7 @@ export default function KakaoMapView({
   hoveredPlaceId,
   userLocation,
   focusRequest,
+  courseRoute,
   mapTheme = 'dark',
   onSelectPlace,
   onBoundsChange,
@@ -56,6 +91,9 @@ export default function KakaoMapView({
   const selectedMarkerRef = useRef<KakaoMarker | null>(null);
   const labelOverlayRef = useRef<KakaoCustomOverlay | null>(null);
   const userOverlayRef = useRef<KakaoCustomOverlay | null>(null);
+  const coursePolylinesRef = useRef<KakaoPolyline[]>([]);
+  const courseOverlaysRef = useRef<KakaoCustomOverlay[]>([]);
+  const courseRouteRef = useRef<CourseRoute | null | undefined>(courseRoute);
   const onSelectRef = useRef(onSelectPlace);
   const onBoundsRef = useRef(onBoundsChange);
   const onLoadErrorRef = useRef(onLoadError);
@@ -65,7 +103,8 @@ export default function KakaoMapView({
     onSelectRef.current = onSelectPlace;
     onBoundsRef.current = onBoundsChange;
     onLoadErrorRef.current = onLoadError;
-  }, [onSelectPlace, onBoundsChange, onLoadError]);
+    courseRouteRef.current = courseRoute;
+  }, [onSelectPlace, onBoundsChange, onLoadError, courseRoute]);
 
   useEffect(() => {
     let cancelled = false;
@@ -165,9 +204,13 @@ export default function KakaoMapView({
       selectedMarkerRef.current?.setMap(null);
       labelOverlayRef.current?.setMap(null);
       userOverlayRef.current?.setMap(null);
+      coursePolylinesRef.current.forEach((p) => p.setMap(null));
+      courseOverlaysRef.current.forEach((o) => o.setMap(null));
       mapRef.current = null;
       clustererRef.current = null;
       selectedMarkerRef.current = null;
+      coursePolylinesRef.current = [];
+      courseOverlaysRef.current = [];
       if (containerEl) {
         containerEl.innerHTML = '';
       }
@@ -290,6 +333,113 @@ export default function KakaoMapView({
       labelOverlayRef.current.setMap(map);
     }
   }, [sdkReady, selectedPlaceId, selectedPlace, hoveredPlaceId, places]);
+
+  // Render Course Route (1 -> 2 Polyline, Numbered Pins, Midpoint Distance & Drive-Time Badge)
+  useEffect(() => {
+    const kakao = kakaoRef.current;
+    const map = mapRef.current;
+    if (!sdkReady || !kakao || !map) return;
+
+    coursePolylinesRef.current.forEach((p) => p.setMap(null));
+    courseOverlaysRef.current.forEach((o) => o.setMap(null));
+    coursePolylinesRef.current = [];
+    courseOverlaysRef.current = [];
+
+    if (!courseRoute) return;
+
+    const { main, companion, distanceKm } = courseRoute;
+    const mainPos = new kakao.maps.LatLng(main.lat, main.lng);
+
+    const pin1 = new kakao.maps.CustomOverlay({
+      map,
+      position: mainPos,
+      content: createCoursePinElement(1, main, '#C5F955', () => onSelectRef.current(main)),
+      yAnchor: 1,
+      zIndex: 35,
+    });
+    courseOverlaysRef.current.push(pin1);
+
+    if (companion) {
+      const compPos = new kakao.maps.LatLng(companion.lat, companion.lng);
+      const glowLine = new kakao.maps.Polyline({
+        map,
+        path: [mainPos, compPos],
+        strokeWeight: 10,
+        strokeColor: '#C5F955',
+        strokeOpacity: 0.24,
+        strokeStyle: 'solid',
+        zIndex: 22,
+      });
+      const dashLine = new kakao.maps.Polyline({
+        map,
+        path: [mainPos, compPos],
+        strokeWeight: 4,
+        strokeColor: '#C5F955',
+        strokeOpacity: 0.95,
+        strokeStyle: 'shortdash',
+        zIndex: 23,
+      });
+      coursePolylinesRef.current.push(glowLine, dashLine);
+
+      const pin2 = new kakao.maps.CustomOverlay({
+        map,
+        position: compPos,
+        content: createCoursePinElement(2, companion, '#FF5CA8', () =>
+          onSelectRef.current(companion)
+        ),
+        yAnchor: 1,
+        zIndex: 35,
+      });
+      courseOverlaysRef.current.push(pin2);
+
+      if (typeof distanceKm === 'number') {
+        const estMin = estimateDriveMinutes(distanceKm);
+        const midLat = (main.lat + companion.lat) / 2;
+        const midLng = (main.lng + companion.lng) / 2;
+        const badgeHtml = `<div style="padding:3px 9px;border-radius:9999px;background:#141418;color:#C5F955;font-size:11px;font-weight:800;white-space:nowrap;border:1.5px solid #C5F955;box-shadow:0 4px 12px rgba(0,0,0,0.5);pointer-events:none;">1 → 2 · ${escapeHtml(formatDistance(distanceKm))} · 약 ${estMin}분</div>`;
+        const midBadge = new kakao.maps.CustomOverlay({
+          map,
+          position: new kakao.maps.LatLng(midLat, midLng),
+          content: badgeHtml,
+          xAnchor: 0.5,
+          yAnchor: 0.5,
+          zIndex: 34,
+        });
+        courseOverlaysRef.current.push(midBadge);
+      }
+    }
+  }, [sdkReady, courseRoute]);
+
+  // Auto-fit bounds to frame both Course spots cleanly when fitNonce changes
+  useEffect(() => {
+    const kakao = kakaoRef.current;
+    const map = mapRef.current;
+    const currentRoute = courseRouteRef.current;
+    if (!sdkReady || !kakao || !map || !currentRoute || !courseRoute?.fitNonce) return;
+
+    const fitCourse = () => {
+      map.relayout();
+      const mainPos = new kakao.maps.LatLng(currentRoute.main.lat, currentRoute.main.lng);
+      if (currentRoute.companion) {
+        const compPos = new kakao.maps.LatLng(
+          currentRoute.companion.lat,
+          currentRoute.companion.lng
+        );
+        const bounds = new kakao.maps.LatLngBounds();
+        bounds.extend(mainPos);
+        bounds.extend(compPos);
+        const isMobile = typeof window !== 'undefined' && window.innerWidth < 1024;
+        map.setBounds(bounds, 96, 64, isMobile ? 290 : 260, 64);
+      } else {
+        map.setLevel(4, { animate: false });
+        map.setCenter(mainPos);
+      }
+    };
+
+    fitCourse();
+    const rafId = window.requestAnimationFrame(fitCourse);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [sdkReady, courseRoute?.fitNonce]);
 
   // Handle focus / centering cleanly across layout changes & mobile sheet offset
   useEffect(() => {

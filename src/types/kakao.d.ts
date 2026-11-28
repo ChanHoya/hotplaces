@@ -6,6 +6,7 @@ export interface KakaoLatLng {
 export interface KakaoLatLngBounds {
   getNorthEast(): KakaoLatLng;
   getSouthWest(): KakaoLatLng;
+  extend(latlng: KakaoLatLng): void;
 }
 
 export interface KakaoSize {
@@ -30,6 +31,13 @@ export interface KakaoMap {
   setLevel(level: number, options?: { animate?: boolean; anchor?: KakaoLatLng }): void;
   getLevel(): number;
   getBounds(): KakaoLatLngBounds;
+  setBounds(
+    bounds: KakaoLatLngBounds,
+    paddingTop?: number,
+    paddingRight?: number,
+    paddingBottom?: number,
+    paddingLeft?: number
+  ): void;
   relayout(): void;
   getProjection?(): {
     pointFromCoords(latlng: KakaoLatLng): KakaoPoint;
@@ -57,9 +65,14 @@ export interface KakaoMarkerClusterer {
   redraw(): void;
 }
 
+export interface KakaoPolyline {
+  setMap(map: KakaoMap | null): void;
+}
+
 export interface KakaoMapsNamespace {
   load(callback: () => void): void;
   LatLng: new (lat: number, lng: number) => KakaoLatLng;
+  LatLngBounds: new () => KakaoLatLngBounds;
   Size: new (width: number, height: number) => KakaoSize;
   Point: new (x: number, y: number) => KakaoPoint;
   MarkerImage: new (
@@ -93,6 +106,15 @@ export interface KakaoMapsNamespace {
     disableClickZoom?: boolean;
     styles?: Array<Record<string, string>>;
   }) => KakaoMarkerClusterer;
+  Polyline: new (options: {
+    map?: KakaoMap;
+    path: KakaoLatLng[];
+    strokeWeight?: number;
+    strokeColor?: string;
+    strokeOpacity?: number;
+    strokeStyle?: string;
+    zIndex?: number;
+  }) => KakaoPolyline;
   event: {
     addListener(target: unknown, type: string, handler: () => void): void;
     removeListener(target: unknown, type: string, handler: () => void): void;

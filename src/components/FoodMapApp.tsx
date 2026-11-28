@@ -19,10 +19,17 @@ import {
 } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { getDistanceKm, isWithinBounds } from '@/lib/geo';
+import { getDistanceKm, getNearbyCompanionPlaces, isWithinBounds } from '@/lib/geo';
 import { getDatasetViewport } from '@/lib/naver-parser';
 import { BUILTIN_THEMES, CollectionFilter, useAppStore } from '@/store/useAppStore';
-import { CategoryGroup, Place, PlacesDataset, StudioMode, ThemeTabEntry } from '@/types/place';
+import {
+  CategoryGroup,
+  CourseRoute,
+  Place,
+  PlacesDataset,
+  StudioMode,
+  ThemeTabEntry,
+} from '@/types/place';
 import AddThemeModal from './AddThemeModal';
 import EventCoursePanel from './EventCoursePanel';
 import EventStampPanel from './EventStampPanel';
@@ -38,6 +45,23 @@ interface FoodMapAppProps {
 
 const VALID_CAT_GROUPS = new Set<CategoryGroup>(['FOOD', 'CAFE', 'TRAVEL', 'OTHER']);
 const emptySubscribe = () => () => {};
+
+function pickCourseCandidate(
+  candidates: Place[],
+  allPlaces: Place[],
+  excludeId?: string
+): Place | null {
+  if (candidates.length === 0) return null;
+  const pool =
+    candidates.length > 1 && excludeId
+      ? candidates.filter((p) => p.id !== excludeId)
+      : candidates;
+  const withCompanion = pool.filter(
+    (p) => getNearbyCompanionPlaces(p, allPlaces, 15, 1).length > 0
+  );
+  const source = withCompanion.length > 0 ? withCompanion : pool;
+  return source[Math.floor(Math.random() * source.length)] ?? null;
+}
 
 export default function FoodMapApp({ dataset }: FoodMapAppProps) {
   const searchParams = useSearchParams();
@@ -60,6 +84,7 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
   const [themeLoading, setThemeLoading] = useState(false);
   const [themeError, setThemeError] = useState<string | null>(null);
   const lastThemesSyncRef = useRef<number>(0);
+  const [courseState, setCourseState] = useState<{ placeId: string; fitNonce: number } | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -610,24 +635,80 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
     { mode: 'event-stamp', label: '스탬프', icon: Award },
   ];
 
-  const handleRailClick = (mode: StudioMode) => {
-    if (mode === studioMode && (mode === 'event-course' || mode === 'event-stamp')) {
-      setStudioMode('map');
-      return;
+  const handleRailClick = useCallback(
+    (mode: StudioMode) => {
+      if (mode === studioMode && (mode === 'event-course' || mode === 'event-stamp')) {
+        setStudioMode('map');
+        return;
+      }
+      setStudioMode(mode);
+      if (mode === 'event-course') {
+        const picked = pickCourseCandidate(mapPlaces, activeDataset.places, courseState?.placeId);
+        if (picked) {
+          setCourseState((prev) => ({
+            placeId: picked.id,
+            fitNonce: (prev?.fitNonce ?? 0) + 1,
+          }));
+        }
+      }
+      if (mode === 'saved') {
+        setInspectorOpen(true);
+      } else if (mode === 'map' && typeof window !== 'undefined' && window.innerWidth < 1024) {
+        setSheetSnap('closed');
+      }
+    },
+    [
+      studioMode,
+      mapPlaces,
+      activeDataset.places,
+      courseState?.placeId,
+      setStudioMode,
+      setInspectorOpen,
+      setSheetSnap,
+    ]
+  );
+
+  const activeCourseRoute: CourseRoute | null = useMemo(() => {
+    if (studioMode !== 'event-course') return null;
+    const main =
+      (courseState?.placeId
+        ? activeDataset.places.find((p) => p.id === courseState.placeId)
+        : null) ?? mapPlaces[0] ?? null;
+    if (!main) return null;
+    const companionMatch = getNearbyCompanionPlaces(main, activeDataset.places, 15, 1)[0];
+    return {
+      main,
+      companion: companionMatch?.place ?? null,
+      distanceKm: companionMatch?.distanceKm,
+      fitNonce: courseState?.fitNonce ?? 1,
+    };
+  }, [studioMode, courseState, activeDataset.places, mapPlaces]);
+
+  const handleRerollCourse = useCallback(() => {
+    const picked = pickCourseCandidate(mapPlaces, activeDataset.places, activeCourseRoute?.main.id);
+    if (picked) {
+      setCourseState((prev) => ({
+        placeId: picked.id,
+        fitNonce: (prev?.fitNonce ?? 0) + 1,
+      }));
     }
-    setStudioMode(mode);
-    if (mode === 'saved') {
-      setInspectorOpen(true);
-    } else if (mode === 'map' && typeof window !== 'undefined' && window.innerWidth < 1024) {
-      setSheetSnap('closed');
-    }
-  };
+  }, [mapPlaces, activeDataset.places, activeCourseRoute]);
+
+  const handleFitCourse = useCallback(() => {
+    if (!activeCourseRoute) return;
+    setCourseState((prev) => ({
+      placeId: activeCourseRoute.main.id,
+      fitNonce: (prev?.fitNonce ?? 0) + 1,
+    }));
+  }, [activeCourseRoute]);
 
   const eventOverlay =
     studioMode === 'event-course' ? (
       <EventCoursePanel
-        candidates={mapPlaces}
-        allPlaces={activeDataset.places}
+        courseRoute={activeCourseRoute}
+        candidateCount={mapPlaces.length}
+        onReroll={handleRerollCourse}
+        onFitCourse={handleFitCourse}
         onSelectOnMap={(place) => {
           selectPlace(place.id, { lat: place.lat, lng: place.lng, zoom: 14 });
         }}
@@ -923,6 +1004,7 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
           <MapContainer
             places={mapPlaces}
             selectedPlace={selectedPlace}
+            courseRoute={activeCourseRoute}
             mapTheme={mapTheme}
             onLocateUser={handleLocateUser}
             locating={locating}

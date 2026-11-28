@@ -5,7 +5,8 @@ import L from 'leaflet';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import Supercluster from 'supercluster';
 import { getCategoryMeta } from '@/lib/categories';
-import { CategoryGroup, Place } from '@/types/place';
+import { estimateDriveMinutes, formatDistance } from '@/lib/geo';
+import { CategoryGroup, CourseRoute, Place } from '@/types/place';
 import { MapViewProps } from './types';
 
 interface PointProps {
@@ -38,6 +39,7 @@ export default function PreviewMapView({
   hoveredPlaceId,
   userLocation,
   focusRequest,
+  courseRoute,
   mapTheme = 'dark',
   onSelectPlace,
   onBoundsChange,
@@ -46,6 +48,7 @@ export default function PreviewMapView({
   const mapRef = useRef<L.Map | null>(null);
   const tileLayerRef = useRef<L.TileLayer | null>(null);
   const clusterLayerRef = useRef<L.LayerGroup | null>(null);
+  const courseLayerRef = useRef<L.LayerGroup | null>(null);
   const userLayerRef = useRef<L.LayerGroup | null>(null);
   const placesByIdRef = useRef<Map<string, Place>>(new Map());
   const onSelectRef = useRef(onSelectPlace);
@@ -53,6 +56,7 @@ export default function PreviewMapView({
   const selectedIdRef = useRef(selectedPlaceId);
   const selectedPlaceRef = useRef(selectedPlace ?? null);
   const hoveredIdRef = useRef(hoveredPlaceId);
+  const courseRouteRef = useRef<CourseRoute | null | undefined>(courseRoute);
   const initialMapThemeRef = useRef(mapTheme);
 
   useEffect(() => {
@@ -61,7 +65,8 @@ export default function PreviewMapView({
     selectedIdRef.current = selectedPlaceId;
     selectedPlaceRef.current = selectedPlace ?? null;
     hoveredIdRef.current = hoveredPlaceId;
-  }, [onSelectPlace, onBoundsChange, selectedPlaceId, selectedPlace, hoveredPlaceId]);
+    courseRouteRef.current = courseRoute;
+  }, [onSelectPlace, onBoundsChange, selectedPlaceId, selectedPlace, hoveredPlaceId, courseRoute]);
 
   useEffect(() => {
     const mapById = new Map<string, Place>();
@@ -227,10 +232,12 @@ export default function PreviewMapView({
     L.control.zoom({ position: 'bottomleft' }).addTo(map);
 
     const clusterLayer = L.layerGroup().addTo(map);
+    const courseLayer = L.layerGroup().addTo(map);
     const userLayer = L.layerGroup().addTo(map);
 
     mapRef.current = map;
     clusterLayerRef.current = clusterLayer;
+    courseLayerRef.current = courseLayer;
     userLayerRef.current = userLayer;
 
     const handleMoveEnd = () => {
@@ -259,6 +266,7 @@ export default function PreviewMapView({
       mapRef.current = null;
       tileLayerRef.current = null;
       clusterLayerRef.current = null;
+      courseLayerRef.current = null;
       userLayerRef.current = null;
     };
   }, []);
@@ -272,6 +280,98 @@ export default function PreviewMapView({
   useEffect(() => {
     renderClusters();
   }, [renderClusters, selectedPlaceId, selectedPlace, hoveredPlaceId]);
+
+  useEffect(() => {
+    const courseLayer = courseLayerRef.current;
+    if (!courseLayer) return;
+    courseLayer.clearLayers();
+    if (!courseRoute) return;
+
+    const { main, companion, distanceKm } = courseRoute;
+
+    const makeCourseIcon = (step: 1 | 2, name: string, color: string) =>
+      L.divIcon({
+        html: `<div style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 5px;border-radius:9999px;background:#141418;color:#F4F4F5;font-size:12px;font-weight:700;white-space:nowrap;border:2px solid ${color};box-shadow:0 6px 18px rgba(0,0,0,0.55);transform:translate(-50%,-115%);"><span style="display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:9999px;background:${color};color:#111113;font-size:11px;font-weight:900;">${step}</span><span>${escapeHtml(name)}</span></div>`,
+        className: 'custom-place-pin-selected',
+        iconSize: [0, 0],
+        iconAnchor: [0, 0],
+      });
+
+    if (companion) {
+      L.polyline(
+        [
+          [main.lat, main.lng],
+          [companion.lat, companion.lng],
+        ],
+        { color: '#C5F955', weight: 10, opacity: 0.24 }
+      ).addTo(courseLayer);
+
+      L.polyline(
+        [
+          [main.lat, main.lng],
+          [companion.lat, companion.lng],
+        ],
+        { color: '#C5F955', weight: 4, opacity: 0.95, dashArray: '8 8' }
+      ).addTo(courseLayer);
+
+      const m2 = L.marker([companion.lat, companion.lng], {
+        icon: makeCourseIcon(2, companion.name, '#FF5CA8'),
+        zIndexOffset: 1600,
+      });
+      m2.on('click', () => onSelectRef.current(companion));
+      m2.addTo(courseLayer);
+
+      if (typeof distanceKm === 'number') {
+        const estMin = estimateDriveMinutes(distanceKm);
+        const midIcon = L.divIcon({
+          html: `<div style="padding:3px 9px;border-radius:9999px;background:#141418;color:#C5F955;font-size:11px;font-weight:800;white-space:nowrap;border:1.5px solid #C5F955;box-shadow:0 4px 12px rgba(0,0,0,0.5);transform:translate(-50%,-50%);">1 → 2 · ${escapeHtml(formatDistance(distanceKm))} · 약 ${estMin}분</div>`,
+          className: 'custom-place-pin-selected',
+          iconSize: [0, 0],
+          iconAnchor: [0, 0],
+        });
+        L.marker([(main.lat + companion.lat) / 2, (main.lng + companion.lng) / 2], {
+          icon: midIcon,
+          interactive: false,
+          zIndexOffset: 1500,
+        }).addTo(courseLayer);
+      }
+    }
+
+    const m1 = L.marker([main.lat, main.lng], {
+      icon: makeCourseIcon(1, main.name, '#C5F955'),
+      zIndexOffset: 1600,
+    });
+    m1.on('click', () => onSelectRef.current(main));
+    m1.addTo(courseLayer);
+  }, [courseRoute]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    const currentRoute = courseRouteRef.current;
+    if (!map || !currentRoute || !courseRoute?.fitNonce) return;
+
+    const fitCourse = () => {
+      map.invalidateSize();
+      if (currentRoute.companion) {
+        const bounds = L.latLngBounds(
+          [currentRoute.main.lat, currentRoute.main.lng],
+          [currentRoute.companion.lat, currentRoute.companion.lng]
+        );
+        const isMobile = typeof window !== 'undefined' && window.innerWidth < 1024;
+        map.fitBounds(bounds, {
+          paddingTopLeft: [64, 96],
+          paddingBottomRight: [64, isMobile ? 290 : 260],
+          animate: false,
+        });
+      } else {
+        map.setView([currentRoute.main.lat, currentRoute.main.lng], 14, { animate: false });
+      }
+    };
+
+    fitCourse();
+    const rafId = window.requestAnimationFrame(fitCourse);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [courseRoute?.fitNonce]);
 
   useEffect(() => {
     const map = mapRef.current;

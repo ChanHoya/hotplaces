@@ -66,3 +66,19 @@ export function getNearbyCompanionPlaces(
 
   return candidates.slice(0, limit);
 }
+
+export function estimateDriveMinutes(distanceKm: number): number {
+  return Math.max(3, Math.round(((distanceKm * 1.35) / 38) * 60));
+}
+
+export function buildTwoPointDirections(
+  origin: Place,
+  dest: Place
+): { kakaoCar: string; naverCar: string } {
+  const oName = encodeURIComponent(origin.name);
+  const dName = encodeURIComponent(dest.name);
+  return {
+    kakaoCar: `https://map.kakao.com/link/by/car/${oName},${origin.lat},${origin.lng}/${dName},${dest.lat},${dest.lng}`,
+    naverCar: `https://map.naver.com/p/directions/${origin.lng},${origin.lat},${oName},${origin.naverSid},PLACE_POI/${dest.lng},${dest.lat},${dName},${dest.naverSid},PLACE_POI/-/car`,
+  };
+}
