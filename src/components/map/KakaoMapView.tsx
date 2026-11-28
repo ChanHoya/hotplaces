@@ -48,7 +48,7 @@ function createCoursePinElement(
   btn.style.cssText =
     'display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 5px;border-radius:9999px;background:#141418;color:#F4F4F5;font-size:12px;font-weight:700;white-space:nowrap;border:2px solid ' +
     accentColor +
-    ';box-shadow:0 6px 18px rgba(0,0,0,0.55);cursor:pointer;transform:translateY(-6px);';
+    ';box-shadow:0 6px 18px rgba(0,0,0,0.55);cursor:pointer;transform:translateY(-14px);';
 
   const badge = document.createElement('span');
   badge.textContent = String(stepNum);
@@ -313,8 +313,12 @@ export default function KakaoMapView({
       ? markersByIdRef.current.get(hoveredPlaceId)?.place ?? null
       : null;
     const labelPlace = hoveredPlace ?? activeSelected;
+    const isCoveredByCoursePin =
+      Boolean(courseRoute && labelPlace) &&
+      (labelPlace!.id === courseRoute!.main.id ||
+        labelPlace!.id === courseRoute!.companion?.id);
 
-    if (labelPlace) {
+    if (labelPlace && !isCoveredByCoursePin) {
       const meta = getCategoryMeta(labelPlace.categoryGroup);
       const content = `<div style="padding:4px 10px;border-radius:8px;background:#16161A;color:#F4F4F5;font-size:12px;font-weight:700;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,0.45);border:1.5px solid ${meta.color};transform:translateY(-24px);pointer-events:none;">${escapeHtml(labelPlace.name)}</div>`;
       if (!labelOverlayRef.current) {
@@ -332,7 +336,7 @@ export default function KakaoMapView({
       }
       labelOverlayRef.current.setMap(map);
     }
-  }, [sdkReady, selectedPlaceId, selectedPlace, hoveredPlaceId, places]);
+  }, [sdkReady, selectedPlaceId, selectedPlace, hoveredPlaceId, places, courseRoute]);
 
   // Render Course Route (1 -> 2 Polyline, Numbered Pins, Midpoint Distance & Drive-Time Badge)
   useEffect(() => {

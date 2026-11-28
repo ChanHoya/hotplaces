@@ -152,10 +152,15 @@ export default function PreviewMapView({
         const highlighted = isSelected || isHovered;
         const meta = getCategoryMeta(place.categoryGroup);
         const size = highlighted ? 28 : 20;
+        const isCoveredByCourse =
+          Boolean(courseRouteRef.current) &&
+          (place.id === courseRouteRef.current!.main.id ||
+            place.id === courseRouteRef.current!.companion?.id);
 
-        const labelHtml = highlighted
-          ? `<div style="position:absolute;bottom:${size + 6}px;left:50%;transform:translateX(-50%);padding:3px 9px;border-radius:8px;background:#16161A;color:#F4F4F5;font-size:11px;font-weight:700;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,0.45);border:1.5px solid ${meta.color};pointer-events:none;">${escapeHtml(place.name)}</div>`
-          : '';
+        const labelHtml =
+          highlighted && !isCoveredByCourse
+            ? `<div style="position:absolute;bottom:${size + 6}px;left:50%;transform:translateX(-50%);padding:3px 9px;border-radius:8px;background:#16161A;color:#F4F4F5;font-size:11px;font-weight:700;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,0.45);border:1.5px solid ${meta.color};pointer-events:none;">${escapeHtml(place.name)}</div>`
+            : '';
 
         const icon = L.divIcon({
           html: `<div style="position:relative;width:${size}px;height:${size}px;">
@@ -185,9 +190,16 @@ export default function PreviewMapView({
       if (selected) {
         const meta = getCategoryMeta(selected.categoryGroup);
         const size = 30;
+        const isCoveredByCourse =
+          Boolean(courseRouteRef.current) &&
+          (selected.id === courseRouteRef.current!.main.id ||
+            selected.id === courseRouteRef.current!.companion?.id);
+        const labelHtml = isCoveredByCourse
+          ? ''
+          : `<div style="position:absolute;bottom:${size + 6}px;left:50%;transform:translateX(-50%);padding:3px 10px;border-radius:8px;background:#16161A;color:#F4F4F5;font-size:12px;font-weight:700;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,0.5);border:1.5px solid ${meta.color};pointer-events:none;">${escapeHtml(selected.name)}</div>`;
         const icon = L.divIcon({
           html: `<div style="position:relative;width:${size}px;height:${size}px;">
-            <div style="position:absolute;bottom:${size + 6}px;left:50%;transform:translateX(-50%);padding:3px 10px;border-radius:8px;background:#16161A;color:#F4F4F5;font-size:12px;font-weight:700;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,0.5);border:1.5px solid ${meta.color};pointer-events:none;">${escapeHtml(selected.name)}</div>
+            ${labelHtml}
             <div style="width:${size}px;height:${size}px;border-radius:9999px;background:${meta.color};border:3px solid #121214;box-shadow:0 3px 12px rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;">
               <div style="width:8px;height:8px;border-radius:9999px;background:#121214;"></div>
             </div>
@@ -279,7 +291,7 @@ export default function PreviewMapView({
 
   useEffect(() => {
     renderClusters();
-  }, [renderClusters, selectedPlaceId, selectedPlace, hoveredPlaceId]);
+  }, [renderClusters, selectedPlaceId, selectedPlace, hoveredPlaceId, courseRoute]);
 
   useEffect(() => {
     const courseLayer = courseLayerRef.current;
