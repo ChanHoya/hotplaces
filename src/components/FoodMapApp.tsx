@@ -1259,7 +1259,7 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
                   type="button"
                   onClick={() => handleRailClick(item.mode)}
                   title={`선택 이벤트: ${item.label}`}
-                  className={`flex h-12 w-11 flex-col items-center justify-center gap-0.5 rounded-xl text-[10px] font-semibold transition ${
+                  className={`relative flex h-12 w-11 flex-col items-center justify-center gap-0.5 rounded-xl text-[10px] font-semibold transition ${
                     active
                       ? 'border border-[#C5F955] bg-[#C5F955]/15 text-[#C5F955]'
                       : 'text-[#A1A1AA] hover:bg-[#222229] hover:text-white'
@@ -1267,6 +1267,19 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
                 >
                   <Icon className="h-4 w-4" />
                   <span>{item.label}</span>
+                  {item.badge !== undefined && (
+                    <span
+                      className={`absolute -right-1 -top-1 rounded-full px-1.5 py-0.2 text-[9px] font-bold ${
+                        item.mode === 'event-audit'
+                          ? 'bg-red-500 text-white'
+                          : active
+                            ? 'bg-[#111113] text-[#C5F955]'
+                            : 'bg-[#FF5CA8] text-white'
+                      }`}
+                    >
+                      {item.badge}
+                    </span>
+                  )}
                 </button>
               );
             })}
@@ -1305,7 +1318,9 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
               <button
                 type="button"
                 onClick={() =>
-                  void loadThemeDataset(activeTheme?.sourceUrl || activeThemeId, { force: true })
+                  activeThemeId === UNIFIED_THEME_ID
+                    ? void loadUnifiedDatasets({ force: true })
+                    : void loadThemeDataset(activeTheme?.sourceUrl || activeThemeId, { force: true })
                 }
                 className="rounded bg-red-500/20 px-2 py-0.5 font-semibold text-white hover:bg-red-500/35"
               >
@@ -1453,11 +1468,24 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
               key={item.mode}
               type="button"
               onClick={() => handleRailClick(item.mode)}
-              className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition ${
+              className={`relative flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition ${
                 active ? 'text-[#C5F955]' : 'text-[#A1A1AA]'
               }`}
             >
-              <Icon className="h-4 w-4" />
+              <span className="relative inline-flex">
+                <Icon className="h-4 w-4" />
+                {item.badge !== undefined && (
+                  <span
+                    className={`absolute -right-2.5 -top-1.5 rounded-full px-1 text-[9px] font-bold leading-tight ${
+                      item.mode === 'event-audit'
+                        ? 'bg-red-500 text-white'
+                        : 'bg-[#FF5CA8] text-white'
+                    }`}
+                  >
+                    {item.badge}
+                  </span>
+                )}
+              </span>
               <span>{item.label}</span>
             </button>
           );
