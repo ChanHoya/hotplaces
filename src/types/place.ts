@@ -59,6 +59,20 @@ export interface DatasetMeta {
   totalCount: number;
   categoryGroupCounts: Record<CategoryGroup, number>;
   sidoCounts: Record<string, number>;
+  memo?: string;
+  externalLink?: string;
+  sourceUrl?: string;
+}
+
+export interface ThemeTabEntry {
+  id: string;
+  name: string;
+  memo?: string;
+  sourceUrl?: string;
+  externalLink?: string;
+  isBuiltin?: boolean;
+  isStatic?: boolean;
+  count?: number;
 }
 
 export interface PlacesDataset {

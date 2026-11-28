@@ -26,6 +26,7 @@ interface PlaceDetailProps {
   place: Place;
   allPlaces: Place[];
   mounted: boolean;
+  shareThemeId?: string;
   onClose: () => void;
   onToast: (message: string) => void;
 }
@@ -34,6 +35,7 @@ export default function PlaceDetail({
   place,
   allPlaces,
   mounted,
+  shareThemeId,
   onClose,
   onToast,
 }: PlaceDetailProps) {
@@ -78,8 +80,15 @@ export default function PlaceDetail({
     }
   };
 
+  const buildShareUrl = () => {
+    const params = new URLSearchParams();
+    if (shareThemeId) params.set('share', shareThemeId);
+    params.set('place', place.naverSid);
+    return `${window.location.origin}/?${params.toString()}`;
+  };
+
   const handleCopyLink = async () => {
-    const shareUrl = `${window.location.origin}/?place=${place.naverSid}`;
+    const shareUrl = buildShareUrl();
     if (navigator.share) {
       try {
         await navigator.share({
@@ -101,7 +110,7 @@ export default function PlaceDetail({
   };
 
   const handleKakaoShare = async () => {
-    const shareUrl = `${window.location.origin}/?place=${place.naverSid}`;
+    const shareUrl = buildShareUrl();
     const res = await shareViaKakao(place, shareUrl);
     if (!res.ok) {
       try {

@@ -4,10 +4,14 @@ import {
   Award,
   Bookmark,
   Dices,
+  ExternalLink,
+  FolderPlus,
+  Loader2,
   Map as MapIcon,
   Moon,
   PanelRightClose,
   PanelRightOpen,
+  RefreshCw,
   Search,
   SlidersHorizontal,
   Sun,
@@ -16,8 +20,10 @@ import {
 import { useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { getDistanceKm, isWithinBounds } from '@/lib/geo';
-import { CollectionFilter, useAppStore } from '@/store/useAppStore';
-import { CategoryGroup, Place, PlacesDataset, StudioMode } from '@/types/place';
+import { getDatasetViewport } from '@/lib/naver-parser';
+import { BUILTIN_THEMES, CollectionFilter, useAppStore } from '@/store/useAppStore';
+import { CategoryGroup, Place, PlacesDataset, StudioMode, ThemeTabEntry } from '@/types/place';
+import AddThemeModal from './AddThemeModal';
 import EventCoursePanel from './EventCoursePanel';
 import EventStampPanel from './EventStampPanel';
 import FilterBar from './FilterBar';
@@ -46,6 +52,12 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
   );
   const [locating, setLocating] = useState(false);
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
+  const [addThemeOpen, setAddThemeOpen] = useState(false);
+  const [loadedDatasets, setLoadedDatasets] = useState<Record<string, PlacesDataset>>(() => ({
+    [dataset.meta.shareId]: dataset,
+  }));
+  const [themeLoading, setThemeLoading] = useState(false);
+  const [themeError, setThemeError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -65,6 +77,8 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
     selectedTag,
     selectedSubCategory,
     activeListId,
+    activeThemeId,
+    customThemes,
     favorites,
     visited,
     setSearchQuery,
@@ -78,6 +92,10 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
     setInspectorOpen,
     setMapTheme,
     setActiveListId,
+    setActiveThemeId,
+    addCustomTheme,
+    removeCustomTheme,
+    resetFilters,
     requestFocus,
     selectPlace,
   } = useAppStore();
@@ -94,7 +112,147 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
     };
   }, []);
 
-  // Initialize filter & selected place from URL query params once
+  const allThemes: ThemeTabEntry[] = useMemo(() => {
+    const base = [...BUILTIN_THEMES, ...(mounted ? customThemes : [])];
+    return base.map((t) => {
+      const ds = loadedDatasets[t.id];
+      return ds
+        ? {
+            ...t,
+            name: t.isBuiltin ? ds.meta.folderName || t.name : t.name,
+            memo: ds.meta.memo ?? t.memo,
+            externalLink: ds.meta.externalLink ?? t.externalLink,
+            count: ds.meta.totalCount,
+          }
+        : t;
+    });
+  }, [mounted, customThemes, loadedDatasets]);
+
+  const activeDataset = loadedDatasets[activeThemeId] || dataset;
+  const activeTheme = allThemes.find((t) => t.id === activeThemeId) || allThemes[0];
+  const isDefaultTheme = activeThemeId === dataset.meta.shareId;
+
+  const loadThemeDataset = useCallback(
+    async (
+      themeIdOrUrl: string,
+      options?: { force?: boolean; selectPlaceSid?: string; skipViewport?: boolean }
+    ) => {
+      const existing = loadedDatasets[themeIdOrUrl];
+      if (existing && !options?.force) {
+        if (!options?.skipViewport) {
+          const vp = getDatasetViewport(existing.places);
+          requestFocus(vp.lat, vp.lng, vp.zoom);
+        }
+        if (options?.selectPlaceSid) {
+          const found = existing.places.find(
+            (p) => p.naverSid === options.selectPlaceSid || p.id === options.selectPlaceSid
+          );
+          if (found) {
+            selectPlace(found.id, { lat: found.lat, lng: found.lng, zoom: 14 });
+          }
+        }
+        return;
+      }
+
+      setThemeLoading(true);
+      setThemeError(null);
+      try {
+        const res = await fetch(`/api/naver-list?input=${encodeURIComponent(themeIdOrUrl)}`);
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data?.error || '네이버 리스트를 불러오지 못했습니다.');
+        }
+
+        const loaded = data as PlacesDataset;
+        setLoadedDatasets((prev) => ({
+          ...prev,
+          [loaded.meta.shareId]: loaded,
+        }));
+
+        const isKnown =
+          BUILTIN_THEMES.some((t) => t.id === loaded.meta.shareId) ||
+          useAppStore.getState().customThemes.some((t) => t.id === loaded.meta.shareId);
+
+        if (!isKnown) {
+          addCustomTheme(
+            {
+              id: loaded.meta.shareId,
+              name: loaded.meta.folderName || '공유 리스트',
+              memo: loaded.meta.memo,
+              sourceUrl: loaded.meta.sourceUrl,
+              externalLink: loaded.meta.externalLink,
+              isBuiltin: false,
+              isStatic: false,
+              count: loaded.meta.totalCount,
+            },
+            true
+          );
+        } else {
+          setActiveThemeId(loaded.meta.shareId);
+        }
+
+        if (options?.selectPlaceSid) {
+          const found = loaded.places.find(
+            (p) => p.naverSid === options.selectPlaceSid || p.id === options.selectPlaceSid
+          );
+          if (found) {
+            selectPlace(found.id, { lat: found.lat, lng: found.lng, zoom: 14 });
+            return;
+          }
+        }
+
+        if (!options?.skipViewport) {
+          const vp = getDatasetViewport(loaded.places);
+          requestFocus(vp.lat, vp.lng, vp.zoom);
+        }
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : '테마 리스트를 불러오지 못했습니다.';
+        setThemeError(msg);
+        showToast(msg);
+      } finally {
+        setThemeLoading(false);
+      }
+    },
+    [loadedDatasets, requestFocus, selectPlace, addCustomTheme, setActiveThemeId, showToast]
+  );
+
+  const handleSwitchTheme = useCallback(
+    (theme: ThemeTabEntry) => {
+      if (theme.id === activeThemeId && loadedDatasets[theme.id]) {
+        const vp = getDatasetViewport(loadedDatasets[theme.id].places);
+        requestFocus(vp.lat, vp.lng, vp.zoom);
+        return;
+      }
+      selectPlace(null);
+      resetFilters();
+      setActiveThemeId(theme.id);
+      setThemeError(null);
+
+      const cached = loadedDatasets[theme.id];
+      if (cached) {
+        const vp = getDatasetViewport(cached.places);
+        requestFocus(vp.lat, vp.lng, vp.zoom);
+      } else {
+        void loadThemeDataset(theme.sourceUrl || theme.id);
+      }
+    },
+    [activeThemeId, loadedDatasets, requestFocus, selectPlace, resetFilters, setActiveThemeId, loadThemeDataset]
+  );
+
+  const handleThemeLoadedFromModal = (theme: ThemeTabEntry, loaded: PlacesDataset) => {
+    setLoadedDatasets((prev) => ({
+      ...prev,
+      [loaded.meta.shareId]: loaded,
+    }));
+    selectPlace(null);
+    resetFilters();
+    addCustomTheme(theme, true);
+    const vp = getDatasetViewport(loaded.places);
+    requestFocus(vp.lat, vp.lng, vp.zoom);
+    showToast(`"${theme.name}" (${loaded.meta.totalCount}곳) 테마 탭을 추가했습니다.`);
+  };
+
+  // Initialize filter, theme (?share=), & selected place (?place=) from URL query params once
   useEffect(() => {
     if (urlInitializedRef.current) return;
     urlInitializedRef.current = true;
@@ -104,6 +262,7 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
     const qSido = searchParams.get('sido');
     const qSigungu = searchParams.get('sigungu');
     const qPlace = searchParams.get('place');
+    const qShare = searchParams.get('share');
 
     if (q) setSearchQuery(q);
     if (cat && VALID_CAT_GROUPS.has(cat as CategoryGroup)) {
@@ -112,23 +271,89 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
     if (qSido) setSido(qSido);
     if (qSigungu) setSigungu(qSigungu);
 
+    if (qShare && qShare !== dataset.meta.shareId) {
+      setActiveThemeId(qShare);
+      fetch(`/api/naver-list?input=${encodeURIComponent(qShare)}`)
+        .then(async (res) => {
+          const data = await res.json();
+          if (!res.ok) {
+            throw new Error(data?.error || '네이버 리스트를 불러오지 못했습니다.');
+          }
+          const loaded = data as PlacesDataset;
+          setLoadedDatasets((prev) => ({
+            ...prev,
+            [loaded.meta.shareId]: loaded,
+          }));
+          const isKnown =
+            BUILTIN_THEMES.some((t) => t.id === loaded.meta.shareId) ||
+            useAppStore.getState().customThemes.some((t) => t.id === loaded.meta.shareId);
+          if (!isKnown) {
+            addCustomTheme(
+              {
+                id: loaded.meta.shareId,
+                name: loaded.meta.folderName || '공유 리스트',
+                memo: loaded.meta.memo,
+                sourceUrl: loaded.meta.sourceUrl,
+                externalLink: loaded.meta.externalLink,
+                isBuiltin: false,
+                isStatic: false,
+                count: loaded.meta.totalCount,
+              },
+              true
+            );
+          }
+          if (qPlace) {
+            const found = loaded.places.find(
+              (p) => p.naverSid === qPlace || p.id === qPlace
+            );
+            if (found) {
+              selectPlace(found.id, { lat: found.lat, lng: found.lng, zoom: 14 });
+              return;
+            }
+          }
+          const vp = getDatasetViewport(loaded.places);
+          requestFocus(vp.lat, vp.lng, vp.zoom);
+        })
+        .catch((err: unknown) => {
+          const msg = err instanceof Error ? err.message : '테마 리스트를 불러오지 못했습니다.';
+          setThemeError(msg);
+          showToast(msg);
+        });
+      return;
+    }
+
     if (qPlace) {
       const target = dataset.places.find((p) => p.naverSid === qPlace || p.id === qPlace);
       if (target) {
         selectPlace(target.id, { lat: target.lat, lng: target.lng, zoom: 14 });
       }
     }
-  }, [searchParams, dataset.places, setSearchQuery, setCategoryGroup, setSido, setSigungu, selectPlace]);
+  }, [
+    searchParams,
+    dataset.meta.shareId,
+    dataset.places,
+    setSearchQuery,
+    setCategoryGroup,
+    setSido,
+    setSigungu,
+    setActiveThemeId,
+    addCustomTheme,
+    requestFocus,
+    showToast,
+    selectPlace,
+  ]);
 
-  // Sync URL query params cleanly without Next.js navigation reload
+  // Selected place inside active dataset
   const selectedPlace = useMemo(
-    () => dataset.places.find((p) => p.id === selectedPlaceId) ?? null,
-    [dataset.places, selectedPlaceId]
+    () => activeDataset.places.find((p) => p.id === selectedPlaceId) ?? null,
+    [activeDataset.places, selectedPlaceId]
   );
 
+  // Sync URL query params cleanly without Next.js navigation reload
   useEffect(() => {
     if (!mounted) return;
     const params = new URLSearchParams();
+    if (activeThemeId !== dataset.meta.shareId) params.set('share', activeThemeId);
     if (searchQuery.trim()) params.set('q', searchQuery.trim());
     if (categoryGroup !== 'ALL') params.set('cat', categoryGroup);
     if (sido !== 'ALL') params.set('sido', sido);
@@ -138,9 +363,9 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
     const qs = params.toString();
     const nextUrl = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
     window.history.replaceState(null, '', nextUrl);
-  }, [mounted, searchQuery, categoryGroup, sido, sigungu, selectedPlace]);
+  }, [mounted, activeThemeId, dataset.meta.shareId, searchQuery, categoryGroup, sido, sigungu, selectedPlace]);
 
-  // Keyboard shortcuts: '/' focuses search, 'Escape' closes event overlay or detail
+  // Keyboard shortcuts: '/' focuses search, 'Escape' closes modal/event/detail
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
@@ -154,18 +379,15 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
           (isDesktop ? desktopSearchRef.current : mobileSearchRef.current)?.focus();
         }, 0);
       } else if (e.key === 'Escape') {
-        if (studioMode === 'event-course' || studioMode === 'event-stamp') {
-          setStudioMode('map');
-        } else if (mobileFilterOpen) {
-          setMobileFilterOpen(false);
-        } else if (selectedPlaceId) {
-          selectPlace(null);
-        }
+        if (addThemeOpen) setAddThemeOpen(false);
+        else if (studioMode === 'event-course' || studioMode === 'event-stamp') setStudioMode('map');
+        else if (mobileFilterOpen) setMobileFilterOpen(false);
+        else if (selectedPlaceId) selectPlace(null);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [studioMode, mobileFilterOpen, selectedPlaceId, inspectorOpen, setInspectorOpen, setStudioMode, selectPlace]);
+  }, [addThemeOpen, studioMode, mobileFilterOpen, selectedPlaceId, inspectorOpen, setInspectorOpen, setStudioMode, selectPlace]);
 
   const handleLocateUser = useCallback(() => {
     if (!navigator.geolocation) {
@@ -184,39 +406,32 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
       },
       () => {
         setLocating(false);
-        showToast('위치 권한이 거부되어 기본 수도권 뷰를 유지합니다.');
+        showToast('위치 권한이 거부되어 기본 뷰를 유지합니다.');
       },
       { enableHighAccuracy: true, timeout: 8000 }
     );
   }, [setUserLocation, setSortBy, requestFocus, showToast]);
 
-  // Multi-list options (real listId folders + curated metro collections)
+  // Sub-collection options inside active dataset
   const listOptions = useMemo(() => {
-    const folderMap = new Map<string, { id: string; name: string; count: number }>();
-    for (const p of dataset.places) {
-      const id = p.listId || dataset.meta.shareId;
-      const name = p.listName || dataset.meta.folderName;
-      const entry = folderMap.get(id) ?? { id, name, count: 0 };
-      entry.count += 1;
-      folderMap.set(id, entry);
-    }
-    const folders = Array.from(folderMap.values());
     const options: Array<{ id: string; label: string }> = [
-      { id: 'ALL', label: `전체 리스트 (${dataset.places.length})` },
+      { id: 'ALL', label: `${activeDataset.meta.folderName} (${activeDataset.places.length})` },
     ];
-    if (folders.length > 1) {
-      for (const f of folders) {
-        options.push({ id: f.id, label: `${f.name} (${f.count})` });
-      }
-    } else if (folders.length === 1) {
-      options.push({ id: folders[0].id, label: `${folders[0].name} (${folders[0].count})` });
+    const gyeonggiCount = activeDataset.places.filter((p) => p.sido === '경기').length;
+    const seoulCount = activeDataset.places.filter((p) => p.sido === '서울').length;
+    const incheonCount = activeDataset.places.filter((p) => p.sido === '인천').length;
+
+    if (seoulCount > 0 && seoulCount < activeDataset.places.length) {
+      options.push({ id: 'virtual:seoul', label: `서울 (${seoulCount})` });
     }
-    const gyeonggiCount = dataset.places.filter((p) => p.sido === '경기').length;
-    const incheonCount = dataset.places.filter((p) => p.sido === '인천').length;
-    options.push({ id: 'virtual:gyeonggi', label: `경기 드라이브 (${gyeonggiCount})` });
-    options.push({ id: 'virtual:incheon', label: `인천·바다 (${incheonCount})` });
+    if (gyeonggiCount > 0 && gyeonggiCount < activeDataset.places.length) {
+      options.push({ id: 'virtual:gyeonggi', label: `경기 (${gyeonggiCount})` });
+    }
+    if (incheonCount > 0 && incheonCount < activeDataset.places.length) {
+      options.push({ id: 'virtual:incheon', label: `인천 (${incheonCount})` });
+    }
     return options;
-  }, [dataset.places, dataset.meta.shareId, dataset.meta.folderName]);
+  }, [activeDataset.meta.folderName, activeDataset.places]);
 
   // Filtered & sorted places
   const filteredItems: PlaceWithDistance[] = useMemo(() => {
@@ -226,16 +441,10 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
 
     const matched: PlaceWithDistance[] = [];
 
-    for (const place of dataset.places) {
+    for (const place of activeDataset.places) {
       if (activeListId === 'virtual:gyeonggi' && place.sido !== '경기') continue;
       if (activeListId === 'virtual:incheon' && place.sido !== '인천') continue;
-      if (
-        activeListId !== 'ALL' &&
-        !activeListId.startsWith('virtual:') &&
-        (place.listId || dataset.meta.shareId) !== activeListId
-      ) {
-        continue;
-      }
+      if (activeListId === 'virtual:seoul' && place.sido !== '서울') continue;
 
       if (categoryGroup !== 'ALL' && place.categoryGroup !== categoryGroup) continue;
       if (sido !== 'ALL' && place.sido !== sido) continue;
@@ -273,8 +482,7 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
 
     return matched;
   }, [
-    dataset.places,
-    dataset.meta.shareId,
+    activeDataset.places,
     activeListId,
     searchQuery,
     categoryGroup,
@@ -303,12 +511,11 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
     label: string;
     icon: typeof MapIcon;
     badge?: number;
-    isEvent?: boolean;
   }> = [
     { mode: 'map', label: '지도', icon: MapIcon },
     { mode: 'saved', label: '저장', icon: Bookmark, badge: savedTotal > 0 ? savedTotal : undefined },
-    { mode: 'event-course', label: '코스', icon: Dices, isEvent: true },
-    { mode: 'event-stamp', label: '스탬프', icon: Award, isEvent: true },
+    { mode: 'event-course', label: '코스', icon: Dices },
+    { mode: 'event-stamp', label: '스탬프', icon: Award },
   ];
 
   const handleRailClick = (mode: StudioMode) => {
@@ -326,7 +533,7 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
     studioMode === 'event-course' ? (
       <EventCoursePanel
         candidates={mapPlaces}
-        allPlaces={dataset.places}
+        allPlaces={activeDataset.places}
         onSelectOnMap={(place) => {
           selectPlace(place.id, { lat: place.lat, lng: place.lng, zoom: 14 });
         }}
@@ -334,20 +541,20 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
       />
     ) : studioMode === 'event-stamp' ? (
       <EventStampPanel
-        allPlaces={dataset.places}
+        allPlaces={activeDataset.places}
         mounted={mounted}
         onClose={() => setStudioMode('map')}
       />
     ) : null;
 
+  const shareThemeParam = !isDefaultTheme ? activeThemeId : undefined;
+
   const mapTopOverlay = (
     <>
-      {/* Desktop Floating Category + Region Filter Bar */}
       <div className="hidden lg:block">
-        <FilterBar allPlaces={dataset.places} mounted={mounted} variant="floating" />
+        <FilterBar allPlaces={activeDataset.places} mounted={mounted} variant="floating" />
       </div>
 
-      {/* Mobile Floating Search & Quick Category Bar */}
       <div className="lg:hidden">
         <div className="pointer-events-auto rounded-2xl border border-[#2D2D35] bg-[#16161A]/95 p-2.5 shadow-2xl backdrop-blur">
           <div className="flex items-center gap-1.5">
@@ -358,7 +565,7 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="맛집, 카페, 지역 검색..."
+                placeholder="장소명, 지역, #태그 검색..."
                 className="h-9 w-full rounded-xl border border-[#2A2A32] bg-[#101013] pl-8 pr-7 text-xs text-[#F4F4F5] placeholder:text-[#71717A] focus:border-[#C5F955] focus:outline-none"
               />
               {searchQuery && (
@@ -399,7 +606,7 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
 
           {mobileFilterOpen && (
             <div className="mt-2.5 border-t border-[#25252B] pt-2.5">
-              <FilterBar allPlaces={dataset.places} mounted={mounted} variant="mobile" />
+              <FilterBar allPlaces={activeDataset.places} mounted={mounted} variant="mobile" />
             </div>
           )}
         </div>
@@ -417,25 +624,27 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
           </div>
           <div className="flex items-center gap-2">
             <h1 className="text-sm font-bold tracking-tight text-white">
-              수도권 맛집 스튜디오
+              맛집·테마 지도 스튜디오
             </h1>
             <span className="rounded-md border border-[#2D2D35] bg-[#1E1E24] px-2 py-0.5 text-[11px] font-semibold text-[#C5F955] tabular-nums">
-              {filteredItems.length} / {dataset.meta.totalCount}
+              {filteredItems.length} / {activeDataset.meta.totalCount}
             </span>
           </div>
 
-          <select
-            value={activeListId}
-            onChange={(e) => setActiveListId(e.target.value)}
-            aria-label="리스트 컬렉션 선택"
-            className="h-8 rounded-lg border border-[#2B2B33] bg-[#121215] px-2.5 text-xs font-medium text-[#E4E4E7] outline-none focus:border-[#C5F955]"
-          >
-            {listOptions.map((opt) => (
-              <option key={opt.id} value={opt.id}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
+          {listOptions.length > 1 && (
+            <select
+              value={activeListId}
+              onChange={(e) => setActiveListId(e.target.value)}
+              aria-label="권역 컬렉션 필터"
+              className="h-8 rounded-lg border border-[#2B2B33] bg-[#121215] px-2.5 text-xs font-medium text-[#E4E4E7] outline-none focus:border-[#C5F955]"
+            >
+              {listOptions.map((opt) => (
+                <option key={opt.id} value={opt.id}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+          )}
         </div>
 
         <div className="flex items-center gap-2">
@@ -480,6 +689,77 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
           </button>
         </div>
       </header>
+
+      {/* Theme Tabs Strip (Both Desktop & Mobile) */}
+      <div className="flex h-11 shrink-0 items-center justify-between gap-2 border-b border-[#25252B] bg-[#141418] px-3 lg:px-4">
+        <div className="no-scrollbar flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto">
+          {allThemes.map((theme) => {
+            const isActive = theme.id === activeThemeId;
+            return (
+              <div
+                key={theme.id}
+                className={`inline-flex shrink-0 items-center rounded-lg border text-xs font-semibold transition ${
+                  isActive
+                    ? 'border-[#C5F955] bg-[#C5F955]/15 text-[#C5F955]'
+                    : 'border-[#27272F] bg-[#1A1A20] text-[#D4D4D8] hover:border-[#3A3A46] hover:text-white'
+                }`}
+              >
+                <button
+                  type="button"
+                  onClick={() => handleSwitchTheme(theme)}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5"
+                >
+                  <span className="max-w-[170px] truncate">{theme.name}</span>
+                  {theme.count !== undefined && (
+                    <span
+                      className={`text-[11px] font-mono tabular-nums ${
+                        isActive ? 'text-[#C5F955]/90' : 'text-[#A1A1AA]'
+                      }`}
+                    >
+                      {theme.count}
+                    </span>
+                  )}
+                </button>
+
+                {isActive && !theme.isStatic && (
+                  <button
+                    type="button"
+                    onClick={() => void loadThemeDataset(theme.sourceUrl || theme.id, { force: true })}
+                    disabled={themeLoading}
+                    title="네이버 리스트 새로고침"
+                    aria-label="리스트 새로고침"
+                    className="mr-1 rounded p-1 text-[#C5F955] hover:bg-[#C5F955]/20 disabled:opacity-50"
+                  >
+                    <RefreshCw className={`h-3 w-3 ${themeLoading ? 'animate-spin' : ''}`} />
+                  </button>
+                )}
+
+                {!theme.isBuiltin && (
+                  <button
+                    type="button"
+                    onClick={() => removeCustomTheme(theme.id)}
+                    title="테마 탭 제거"
+                    aria-label={`${theme.name} 탭 제거`}
+                    className="mr-1 rounded p-1 text-[#A1A1AA] hover:bg-[#27272F] hover:text-white"
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setAddThemeOpen(true)}
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#2D2D35] bg-[#1E1E24] px-2.5 py-1.5 text-xs font-semibold text-[#C5F955] transition hover:border-[#C5F955] hover:bg-[#C5F955]/10"
+        >
+          <FolderPlus className="h-3.5 w-3.5" />
+          <span className="hidden sm:inline">네이버 리스트 추가</span>
+          <span className="sm:hidden">리스트 추가</span>
+        </button>
+      </div>
 
       {/* Main Studio Split: Left Icon Rail + Center Map Viewport + Right Collapsible Inspector */}
       <div className="relative flex min-h-0 flex-1">
@@ -539,7 +819,9 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
             })}
           </div>
 
-          <span className="font-mono text-[10px] text-[#52525B]">434</span>
+          <span className="font-mono text-[10px] text-[#52525B]">
+            {activeDataset.meta.totalCount}
+          </span>
         </aside>
 
         {/* Center Map Canvas */}
@@ -552,12 +834,55 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
             topOverlay={mapTopOverlay}
             eventOverlay={eventOverlay}
           />
+
+          {themeLoading && (
+            <div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center bg-black/55 backdrop-blur-[1px]">
+              <div className="flex items-center gap-2.5 rounded-2xl border border-[#C5F955]/45 bg-[#16161A] px-4 py-3 text-xs font-semibold text-white shadow-2xl">
+                <Loader2 className="h-4 w-4 animate-spin text-[#C5F955]" />
+                <span>네이버 지도 리스트를 실시간으로 불러오는 중...</span>
+              </div>
+            </div>
+          )}
+
+          {themeError && !themeLoading && (
+            <div className="pointer-events-auto absolute left-1/2 top-20 z-30 flex -translate-x-1/2 items-center gap-2 rounded-xl border border-red-500/40 bg-[#18181D] px-3.5 py-2 text-xs text-red-300 shadow-xl">
+              <span>{themeError}</span>
+              <button
+                type="button"
+                onClick={() =>
+                  void loadThemeDataset(activeTheme?.sourceUrl || activeThemeId, { force: true })
+                }
+                className="rounded bg-red-500/20 px-2 py-0.5 font-semibold text-white hover:bg-red-500/35"
+              >
+                다시 시도
+              </button>
+            </div>
+          )}
         </main>
 
         {/* Right Collapsible Inspector Drawer (Desktop) */}
         {inspectorOpen && (
           <aside className="relative z-10 hidden w-[348px] shrink-0 flex-col border-l border-[#25252B] bg-[#16161A] lg:flex xl:w-[376px]">
             <div className="space-y-2.5 border-b border-[#25252B] bg-[#18181D] p-3.5">
+              {(activeTheme?.memo || activeTheme?.externalLink) && (
+                <div className="flex items-center justify-between gap-2 rounded-xl border border-[#26262E] bg-[#121215] px-3 py-2 text-[11px]">
+                  <span className="truncate text-[#D4D4D8]">
+                    {activeTheme.memo || activeTheme.name}
+                  </span>
+                  {activeTheme.externalLink && (
+                    <a
+                      href={activeTheme.externalLink}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex shrink-0 items-center gap-1 font-semibold text-[#C5F955] hover:underline"
+                    >
+                      원본 시트
+                      <ExternalLink className="h-3 w-3" />
+                    </a>
+                  )}
+                </div>
+              )}
+
               <div className="relative">
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#71717A]" />
                 <input
@@ -565,7 +890,7 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="상호명, 지역(파주, 남양주), #태그 검색"
+                  placeholder="상호명, 지역, #태그 검색"
                   className="h-9 w-full rounded-xl border border-[#2A2A32] bg-[#101013] pl-9 pr-8 text-xs text-[#F4F4F5] placeholder:text-[#71717A] focus:border-[#C5F955] focus:outline-none"
                 />
                 {searchQuery && (
@@ -604,7 +929,7 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
                 </div>
               )}
 
-              <FilterBar allPlaces={dataset.places} mounted={mounted} variant="inspector" />
+              <FilterBar allPlaces={activeDataset.places} mounted={mounted} variant="inspector" />
             </div>
 
             <div className="flex items-center justify-between px-3.5 py-2 text-[11px] text-[#A1A1AA]">
@@ -623,8 +948,9 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
               <div className="absolute inset-0 z-20 bg-[#16161A]">
                 <PlaceDetail
                   place={selectedPlace}
-                  allPlaces={dataset.places}
+                  allPlaces={activeDataset.places}
                   mounted={mounted}
+                  shareThemeId={shareThemeParam}
                   onClose={() => selectPlace(null)}
                   onToast={showToast}
                 />
@@ -637,9 +963,10 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
       {/* Mobile Bottom Sheet */}
       <MobileBottomSheet
         items={filteredItems}
-        allPlaces={dataset.places}
+        allPlaces={activeDataset.places}
         selectedPlace={selectedPlace}
         mounted={mounted}
+        shareThemeId={shareThemeParam}
         onToast={showToast}
       />
 
@@ -666,6 +993,13 @@ export default function FoodMapApp({ dataset }: FoodMapAppProps) {
           );
         })}
       </nav>
+
+      {/* Add Live Naver List Theme Modal */}
+      <AddThemeModal
+        open={addThemeOpen}
+        onClose={() => setAddThemeOpen(false)}
+        onThemeLoaded={handleThemeLoadedFromModal}
+      />
 
       {/* Toast Notification */}
       {toast && (

@@ -12,6 +12,7 @@ interface MobileBottomSheetProps {
   allPlaces: Place[];
   selectedPlace: Place | null;
   mounted: boolean;
+  shareThemeId?: string;
   onToast: (message: string) => void;
 }
 
@@ -26,6 +27,7 @@ export default function MobileBottomSheet({
   allPlaces,
   selectedPlace,
   mounted,
+  shareThemeId,
   onToast,
 }: MobileBottomSheetProps) {
   const { sheetSnap, setSheetSnap, selectPlace } = useAppStore();
@@ -108,6 +110,7 @@ export default function MobileBottomSheet({
             place={selectedPlace}
             allPlaces={allPlaces}
             mounted={mounted}
+            shareThemeId={shareThemeId}
             onClose={() => selectPlace(null)}
             onToast={onToast}
           />

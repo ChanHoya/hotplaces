@@ -7,9 +7,30 @@ import {
   SheetSnap,
   SortOption,
   StudioMode,
+  ThemeTabEntry,
 } from '@/types/place';
 
 export type CollectionFilter = 'ALL' | 'FAVORITES' | 'VISITED';
+
+export const BUILTIN_THEMES: ThemeTabEntry[] = [
+  {
+    id: '7dd3ac3f3d284d7cb2557aa3615bdde7',
+    name: '수도권 맛집',
+    memo: '경기·인천 드라이브 맛집 & 카페 큐레이션',
+    isBuiltin: true,
+    isStatic: true,
+    count: 434,
+  },
+  {
+    id: '3bc0ada1fde949a1a4aeb399333026c6',
+    name: '로스터리샵 리스트(by 조갓삼)',
+    memo: '스페셜티 원두를 로스팅하여 온오프라인으로 판매하는 카페',
+    sourceUrl: 'https://naver.me/FLyxiKTm',
+    isBuiltin: true,
+    isStatic: false,
+    count: 242,
+  },
+];
 
 export interface FocusRequest {
   lat: number;
@@ -54,6 +75,10 @@ interface AppState {
   selectedSubCategory: 'ALL' | string;
   activeListId: 'ALL' | string;
 
+  // Dynamic theme tabs
+  activeThemeId: string;
+  customThemes: ThemeTabEntry[];
+
   // Persisted user collections
   favorites: string[];
   visited: string[];
@@ -77,6 +102,9 @@ interface AppState {
   setSelectedTag: (tag: string) => void;
   setSelectedSubCategory: (sub: string) => void;
   setActiveListId: (listId: string) => void;
+  setActiveThemeId: (id: string) => void;
+  addCustomTheme: (theme: ThemeTabEntry, activate?: boolean) => void;
+  removeCustomTheme: (id: string) => void;
   requestFocus: (lat: number, lng: number, zoom?: number) => void;
   selectPlace: (id: string | null, focusCoords?: { lat: number; lng: number; zoom?: number }) => void;
   resetFilters: () => void;
@@ -109,6 +137,9 @@ export const useAppStore = create<AppState>()(
       selectedTag: 'ALL',
       selectedSubCategory: 'ALL',
       activeListId: 'ALL',
+
+      activeThemeId: BUILTIN_THEMES[0].id,
+      customThemes: [],
 
       favorites: [],
       visited: [],
@@ -143,6 +174,32 @@ export const useAppStore = create<AppState>()(
       setSelectedTag: (selectedTag) => set({ selectedTag }),
       setSelectedSubCategory: (selectedSubCategory) => set({ selectedSubCategory }),
       setActiveListId: (activeListId) => set({ activeListId }),
+      setActiveThemeId: (activeThemeId) => set({ activeThemeId }),
+
+      addCustomTheme: (theme, activate = true) =>
+        set((state) => {
+          const isBuiltin = BUILTIN_THEMES.some((b) => b.id === theme.id);
+          if (isBuiltin) {
+            return activate ? { activeThemeId: theme.id } : {};
+          }
+          const exists = state.customThemes.some((t) => t.id === theme.id);
+          const nextCustom = exists
+            ? state.customThemes.map((t) => (t.id === theme.id ? { ...t, ...theme } : t))
+            : [...state.customThemes, theme];
+          return {
+            customThemes: nextCustom,
+            activeThemeId: activate ? theme.id : state.activeThemeId,
+          };
+        }),
+
+      removeCustomTheme: (id) =>
+        set((state) => {
+          const nextCustom = state.customThemes.filter((t) => t.id !== id);
+          return {
+            customThemes: nextCustom,
+            activeThemeId: state.activeThemeId === id ? BUILTIN_THEMES[0].id : state.activeThemeId,
+          };
+        }),
 
       requestFocus: (lat, lng, zoom) =>
         set({
@@ -220,6 +277,7 @@ export const useAppStore = create<AppState>()(
         visitedDates: state.visitedDates,
         memos: state.memos,
         mapTheme: state.mapTheme,
+        customThemes: state.customThemes,
       }),
     }
   )
