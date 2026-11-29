@@ -200,12 +200,19 @@ export const useAppStore = create<AppState>()(
               ? state.travelSubCategory
               : 'ALL',
           selectedSubCategory: 'ALL',
+          selectedPlaceId: null,
+          hoveredPlaceId: null,
         })),
-      setFoodCuisine: (foodCuisine) => set({ foodCuisine }),
-      setTravelSubCategory: (travelSubCategory) => set({ travelSubCategory }),
-      setSido: (sido) => set({ sido, sigungu: 'ALL' }),
-      setSigungu: (sigungu) => set({ sigungu }),
-      setCollectionFilter: (collectionFilter) => set({ collectionFilter }),
+      setFoodCuisine: (foodCuisine) =>
+        set({ foodCuisine, selectedPlaceId: null, hoveredPlaceId: null }),
+      setTravelSubCategory: (travelSubCategory) =>
+        set({ travelSubCategory, selectedPlaceId: null, hoveredPlaceId: null }),
+      setSido: (sido) =>
+        set({ sido, sigungu: 'ALL', selectedPlaceId: null, hoveredPlaceId: null }),
+      setSigungu: (sigungu) =>
+        set({ sigungu, selectedPlaceId: null, hoveredPlaceId: null }),
+      setCollectionFilter: (collectionFilter) =>
+        set({ collectionFilter, selectedPlaceId: null, hoveredPlaceId: null }),
       setSortBy: (sortBy) => set({ sortBy }),
       setBoundsFilter: (boundsFilter) => set({ boundsFilter }),
       setLiveBounds: (liveBounds) => set({ liveBounds }),
@@ -215,6 +222,8 @@ export const useAppStore = create<AppState>()(
       setStudioMode: (studioMode) =>
         set((state) => ({
           studioMode,
+          selectedPlaceId: studioMode === 'saved' ? null : state.selectedPlaceId,
+          hoveredPlaceId: studioMode === 'saved' ? null : state.hoveredPlaceId,
           sheetSnap:
             studioMode === 'saved'
               ? state.sheetSnap === 'closed'
@@ -236,10 +245,14 @@ export const useAppStore = create<AppState>()(
         })),
       setInspectorOpen: (inspectorOpen) => set({ inspectorOpen }),
       setMapTheme: (mapTheme) => set({ mapTheme }),
-      setSelectedTag: (selectedTag) => set({ selectedTag }),
-      setSelectedSubCategory: (selectedSubCategory) => set({ selectedSubCategory }),
-      setActiveListId: (activeListId) => set({ activeListId }),
-      setCatchtableTheme: (catchtableTheme) => set({ catchtableTheme }),
+      setSelectedTag: (selectedTag) =>
+        set({ selectedTag, selectedPlaceId: null, hoveredPlaceId: null }),
+      setSelectedSubCategory: (selectedSubCategory) =>
+        set({ selectedSubCategory, selectedPlaceId: null, hoveredPlaceId: null }),
+      setActiveListId: (activeListId) =>
+        set({ activeListId, selectedPlaceId: null, hoveredPlaceId: null }),
+      setCatchtableTheme: (catchtableTheme) =>
+        set({ catchtableTheme, selectedPlaceId: null, hoveredPlaceId: null }),
       setHideClosed: (hideClosed) => set({ hideClosed }),
       setActiveThemeId: (activeThemeId) => set({ activeThemeId }),
 
@@ -303,6 +316,8 @@ export const useAppStore = create<AppState>()(
           selectedSubCategory: 'ALL',
           activeListId: 'ALL',
           catchtableTheme: 'ALL',
+          selectedPlaceId: null,
+          hoveredPlaceId: null,
         }),
 
       toggleFavorite: (id) =>
