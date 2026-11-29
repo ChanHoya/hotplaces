@@ -50,7 +50,6 @@ export default function MapContainer({
     selectPlace,
     setLiveBounds,
     setBoundsFilter,
-    requestFocus,
     requestBounds,
   } = useAppStore();
 
@@ -71,12 +70,18 @@ export default function MapContainer({
 
   const handleResetMetroView = () => {
     setBoundsFilter(null);
-    requestFocus(37.55, 127.04, 9);
+    requestBounds(
+      { south: 36.88, north: 38.20, west: 126.30, east: 127.82 },
+      { top: 72, right: 28, bottom: 48, left: 28 }
+    );
   };
 
   const handleResetKoreaView = () => {
     setBoundsFilter(null);
-    requestBounds({ south: 33.05, north: 38.65, west: 125.7, east: 132.05 });
+    requestBounds(
+      { south: 33.12, north: 38.25, west: 124.65, east: 131.92 },
+      { top: 44, right: 10, bottom: 20, left: 56 }
+    );
   };
 
   return (

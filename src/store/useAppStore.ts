@@ -63,11 +63,19 @@ export const BUILTIN_THEMES: ThemeTabEntry[] = [
   },
 ];
 
+export interface BoundsPadding {
+  top: number;
+  right: number;
+  bottom: number;
+  left: number;
+}
+
 export interface FocusRequest {
   lat: number;
   lng: number;
   zoom?: number;
   bounds?: MapBounds;
+  boundsPadding?: BoundsPadding;
   offsetForSheet?: boolean;
   nonce: number;
 }
@@ -147,7 +155,7 @@ interface AppState {
   addCustomTheme: (theme: ThemeTabEntry, activate?: boolean) => void;
   removeCustomTheme: (id: string) => void;
   requestFocus: (lat: number, lng: number, zoom?: number) => void;
-  requestBounds: (bounds: MapBounds) => void;
+  requestBounds: (bounds: MapBounds, boundsPadding?: BoundsPadding) => void;
   selectPlace: (id: string | null, focusCoords?: { lat: number; lng: number; zoom?: number }) => void;
   resetFilters: () => void;
 
@@ -288,12 +296,13 @@ export const useAppStore = create<AppState>()(
           focusRequest: { lat, lng, zoom, nonce: Date.now() + Math.random() },
         }),
 
-      requestBounds: (bounds) =>
+      requestBounds: (bounds, boundsPadding) =>
         set({
           focusRequest: {
             lat: (bounds.north + bounds.south) / 2,
             lng: (bounds.east + bounds.west) / 2,
             bounds,
+            boundsPadding,
             nonce: Date.now() + Math.random(),
           },
         }),

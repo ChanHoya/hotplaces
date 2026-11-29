@@ -15,8 +15,8 @@ interface PointProps {
   name: string;
 }
 
-const DEFAULT_CENTER: [number, number] = [37.55, 127.04];
-const DEFAULT_ZOOM = 9;
+const DEFAULT_CENTER: [number, number] = [37.54, 127.08];
+const DEFAULT_ZOOM = 8;
 
 const TILE_URLS = {
   dark: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
@@ -393,14 +393,20 @@ export default function PreviewMapView({
       if (focusRequest.bounds) {
         const b = focusRequest.bounds;
         const isMobile = typeof window !== 'undefined' && window.innerWidth < 1024;
+        const pad = focusRequest.boundsPadding ?? {
+          top: 64,
+          right: 32,
+          bottom: isMobile ? 110 : 40,
+          left: 32,
+        };
         map.fitBounds(
           [
             [b.south, b.west],
             [b.north, b.east],
           ],
           {
-            paddingTopLeft: [32, 64],
-            paddingBottomRight: [32, isMobile ? 120 : 48],
+            paddingTopLeft: [pad.left, pad.top],
+            paddingBottomRight: [pad.right, pad.bottom],
             animate: false,
           }
         );

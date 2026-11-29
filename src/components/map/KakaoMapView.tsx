@@ -20,8 +20,8 @@ interface KakaoMapViewProps extends MapViewProps {
   appKey: string;
 }
 
-const DEFAULT_CENTER = { lat: 37.56, lng: 127.04 };
-const DEFAULT_KAKAO_LEVEL = 10;
+const DEFAULT_CENTER = { lat: 37.54, lng: 127.08 };
+const DEFAULT_KAKAO_LEVEL = 11;
 
 function webZoomToKakaoLevel(zoom?: number): number {
   if (!zoom) return 4;
@@ -474,7 +474,13 @@ export default function KakaoMapView({
         bounds.extend(new kakao.maps.LatLng(b.south, b.west));
         bounds.extend(new kakao.maps.LatLng(b.north, b.east));
         const isMobile = typeof window !== 'undefined' && window.innerWidth < 1024;
-        map.setBounds(bounds, 64, 32, isMobile ? 120 : 48, 32);
+        const pad = focusRequest.boundsPadding ?? {
+          top: 64,
+          right: 32,
+          bottom: isMobile ? 110 : 40,
+          left: 32,
+        };
+        map.setBounds(bounds, pad.top, pad.right, pad.bottom, pad.left);
         return;
       }
       const targetLatLng = new kakao.maps.LatLng(focusRequest.lat, focusRequest.lng);
