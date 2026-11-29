@@ -25,7 +25,7 @@ const DEFAULT_KAKAO_LEVEL = 10;
 
 function webZoomToKakaoLevel(zoom?: number): number {
   if (!zoom) return 4;
-  return Math.max(1, Math.min(12, 18 - zoom));
+  return Math.max(1, Math.min(14, 18 - zoom));
 }
 
 function escapeHtml(text: string): string {
@@ -468,6 +468,15 @@ export default function KakaoMapView({
 
     const applyFocus = () => {
       map.relayout();
+      if (focusRequest.bounds) {
+        const b = focusRequest.bounds;
+        const bounds = new kakao.maps.LatLngBounds();
+        bounds.extend(new kakao.maps.LatLng(b.south, b.west));
+        bounds.extend(new kakao.maps.LatLng(b.north, b.east));
+        const isMobile = typeof window !== 'undefined' && window.innerWidth < 1024;
+        map.setBounds(bounds, 64, 32, isMobile ? 120 : 48, 32);
+        return;
+      }
       const targetLatLng = new kakao.maps.LatLng(focusRequest.lat, focusRequest.lng);
       if (focusRequest.zoom) {
         map.setLevel(webZoomToKakaoLevel(focusRequest.zoom), { animate: false });

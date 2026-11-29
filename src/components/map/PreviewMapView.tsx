@@ -390,6 +390,22 @@ export default function PreviewMapView({
     if (!map || !focusRequest) return;
     const applyFocus = () => {
       map.invalidateSize();
+      if (focusRequest.bounds) {
+        const b = focusRequest.bounds;
+        const isMobile = typeof window !== 'undefined' && window.innerWidth < 1024;
+        map.fitBounds(
+          [
+            [b.south, b.west],
+            [b.north, b.east],
+          ],
+          {
+            paddingTopLeft: [32, 64],
+            paddingBottomRight: [32, isMobile ? 120 : 48],
+            animate: false,
+          }
+        );
+        return;
+      }
       const targetZoom = focusRequest.zoom ?? Math.max(map.getZoom(), 14);
       map.setView([focusRequest.lat, focusRequest.lng], targetZoom, { animate: false });
       if (

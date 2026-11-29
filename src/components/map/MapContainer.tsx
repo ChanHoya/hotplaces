@@ -1,7 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { Compass, Crosshair, KeyRound, RotateCcw, Search } from 'lucide-react';
+import { Compass, Crosshair, Globe, KeyRound, RotateCcw, Search } from 'lucide-react';
 import { ReactNode, useState } from 'react';
 import { useAppStore } from '@/store/useAppStore';
 import { CourseRoute, MapTheme, Place } from '@/types/place';
@@ -51,6 +51,7 @@ export default function MapContainer({
     setLiveBounds,
     setBoundsFilter,
     requestFocus,
+    requestBounds,
   } = useAppStore();
 
   const [kakaoError, setKakaoError] = useState<string | null>(null);
@@ -71,6 +72,11 @@ export default function MapContainer({
   const handleResetMetroView = () => {
     setBoundsFilter(null);
     requestFocus(37.55, 127.04, 9);
+  };
+
+  const handleResetKoreaView = () => {
+    setBoundsFilter(null);
+    requestBounds({ south: 33.05, north: 38.65, west: 125.7, east: 132.05 });
   };
 
   return (
@@ -154,8 +160,17 @@ export default function MapContainer({
         )}
       </div>
 
-      {/* Bottom right: Metro overview + GPS locate */}
+      {/* Bottom right: Korea overview + Metro overview + GPS locate */}
       <div className="absolute bottom-28 right-3 z-20 flex flex-col gap-2 lg:bottom-4 lg:right-4">
+        <button
+          type="button"
+          onClick={handleResetKoreaView}
+          title="전국 전체 보기 (제주·독도 포함)"
+          aria-label="전국 전체 보기 (제주·독도 포함)"
+          className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#2D2D35] bg-[#18181C]/95 text-[#F4F4F5] shadow-lg backdrop-blur transition hover:border-[#38BDF8] hover:text-[#38BDF8] active:scale-95"
+        >
+          <Globe className="h-4 w-4" />
+        </button>
         <button
           type="button"
           onClick={handleResetMetroView}

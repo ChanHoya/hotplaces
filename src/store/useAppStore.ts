@@ -67,6 +67,7 @@ export interface FocusRequest {
   lat: number;
   lng: number;
   zoom?: number;
+  bounds?: MapBounds;
   offsetForSheet?: boolean;
   nonce: number;
 }
@@ -146,6 +147,7 @@ interface AppState {
   addCustomTheme: (theme: ThemeTabEntry, activate?: boolean) => void;
   removeCustomTheme: (id: string) => void;
   requestFocus: (lat: number, lng: number, zoom?: number) => void;
+  requestBounds: (bounds: MapBounds) => void;
   selectPlace: (id: string | null, focusCoords?: { lat: number; lng: number; zoom?: number }) => void;
   resetFilters: () => void;
 
@@ -284,6 +286,16 @@ export const useAppStore = create<AppState>()(
       requestFocus: (lat, lng, zoom) =>
         set({
           focusRequest: { lat, lng, zoom, nonce: Date.now() + Math.random() },
+        }),
+
+      requestBounds: (bounds) =>
+        set({
+          focusRequest: {
+            lat: (bounds.north + bounds.south) / 2,
+            lng: (bounds.east + bounds.west) / 2,
+            bounds,
+            nonce: Date.now() + Math.random(),
+          },
         }),
 
       selectPlace: (id, focusCoords) =>
