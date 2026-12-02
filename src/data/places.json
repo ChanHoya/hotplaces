@@ -3,7 +3,7 @@
     "folderName": "수도권 맛집",
     "author": "luvofy",
     "shareId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
-    "syncedAt": "2026-12-01T09:44:00.845Z",
+    "syncedAt": "2026-12-02T16:35:21.502Z",
     "totalCount": 434,
     "categoryGroupCounts": {
       "FOOD": 265,
@@ -7506,7 +7506,7 @@
       "address": "인천 부평구 주부토로32번길 27",
       "lat": 37.4978858,
       "lng": 126.7267014,
-      "available": true,
+      "available": false,
       "registeredAt": 1724303983000,
       "updatedAt": 1763765024000,
       "cidPath": [
@@ -7527,7 +7527,7 @@
       "listId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
       "listName": "수도권 맛집",
       "mismatchDetails": [
-        "AVAILABLE"
+        "UNAVAILABLE"
       ]
     },
     {
@@ -10681,11 +10681,11 @@
       },
       "listId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
       "listName": "수도권 맛집",
+      "subCategory": "음식점 > 샤브샤브",
+      "phone": "031-858-8981",
       "mismatchDetails": [
         "AVAILABLE"
-      ],
-      "subCategory": "음식점 > 샤브샤브",
-      "phone": "031-858-8981"
+      ]
     },
     {
       "id": "3811098938",
