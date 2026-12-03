@@ -3,7 +3,7 @@
     "folderName": "수도권 맛집",
     "author": "luvofy",
     "shareId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
-    "syncedAt": "2026-12-02T16:35:21.502Z",
+    "syncedAt": "2026-12-03T20:51:51.855Z",
     "totalCount": 434,
     "categoryGroupCounts": {
       "FOOD": 265,
@@ -5239,7 +5239,7 @@
       "subCategory": "음식점 > 한식",
       "phone": "031-321-3813",
       "mismatchDetails": [
-        "AVAILABLE"
+        "GEOMETRY"
       ]
     },
     {
