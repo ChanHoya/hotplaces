@@ -3,7 +3,7 @@
     "folderName": "수도권 맛집",
     "author": "luvofy",
     "shareId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
-    "syncedAt": "2026-12-10T09:11:52.646Z",
+    "syncedAt": "2026-12-11T10:47:12.594Z",
     "totalCount": 434,
     "categoryGroupCounts": {
       "FOOD": 265,
@@ -5686,6 +5686,7 @@
       },
       "listId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
       "listName": "수도권 맛집",
+      "subCategory": "간식 > 제과,베이커리",
       "mismatchDetails": [
         "AVAILABLE"
       ],
@@ -5694,8 +5695,7 @@
           "#파주·일산",
           "#베이커리·카페"
         ]
-      },
-      "subCategory": "간식 > 제과,베이커리"
+      }
     },
     {
       "id": "4350732669",
