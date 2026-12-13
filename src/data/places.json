@@ -3,7 +3,7 @@
     "folderName": "수도권 맛집",
     "author": "luvofy",
     "shareId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
-    "syncedAt": "2026-12-12T10:52:35.663Z",
+    "syncedAt": "2026-12-13T08:58:52.093Z",
     "totalCount": 434,
     "categoryGroupCounts": {
       "FOOD": 265,
@@ -19,6 +19,78 @@
     }
   },
   "places": [
+    {
+      "id": "2002966954",
+      "naverSid": "1644597776",
+      "name": "처인성토속음식",
+      "category": "음식점",
+      "categoryGroup": "FOOD",
+      "sido": "경기",
+      "sigungu": "용인시",
+      "address": "경기 용인시 처인구 처인성로827번길 116-3",
+      "lat": 37.1507007,
+      "lng": 127.1668174,
+      "available": true,
+      "registeredAt": 1724304500000,
+      "updatedAt": 1797109658000,
+      "cidPath": [
+        "220036",
+        "220037",
+        "220053"
+      ],
+      "rcode": "0246125931",
+      "links": {
+        "naverPlace": "https://map.naver.com/p/entry/place/1644597776",
+        "naverMobile": "https://m.place.naver.com/place/1644597776/home",
+        "kakaoSearch": "https://map.kakao.com/link/search/%EC%B2%98%EC%9D%B8%EC%84%B1%ED%86%A0%EC%86%8D%EC%9D%8C%EC%8B%9D",
+        "kakaoDirections": "https://map.kakao.com/link/to/%EC%B2%98%EC%9D%B8%EC%84%B1%ED%86%A0%EC%86%8D%EC%9D%8C%EC%8B%9D,37.1507007,127.1668174",
+        "naverDirections": "https://map.naver.com/p/directions/-/127.1668174,37.1507007,%EC%B2%98%EC%9D%B8%EC%84%B1%ED%86%A0%EC%86%8D%EC%9D%8C%EC%8B%9D,1644597776,PLACE_POI/-/car",
+        "tmapUrl": "tmap://route?rGoName=%EC%B2%98%EC%9D%B8%EC%84%B1%ED%86%A0%EC%86%8D%EC%9D%8C%EC%8B%9D&rGoX=127.1668174&rGoY=37.1507007",
+        "kakaoPlaceUrl": "http://place.map.kakao.com/1840435252"
+      },
+      "listId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
+      "listName": "수도권 맛집",
+      "subCategory": "음식점 > 한식",
+      "phone": "031-321-3813",
+      "mismatchDetails": [
+        "AVAILABLE"
+      ]
+    },
+    {
+      "id": "2002942219",
+      "naverSid": "1680292085",
+      "name": "중국물만두",
+      "category": "음식점",
+      "categoryGroup": "FOOD",
+      "sido": "인천",
+      "sigungu": "부평구",
+      "address": "인천 부평구 주부토로32번길 27",
+      "lat": 37.4978858,
+      "lng": 126.7267014,
+      "available": false,
+      "registeredAt": 1724303983000,
+      "updatedAt": 1797109653000,
+      "cidPath": [
+        "220036",
+        "220039",
+        "220091",
+        "220861"
+      ],
+      "rcode": "11237101",
+      "links": {
+        "naverPlace": "https://map.naver.com/p/entry/place/1680292085",
+        "naverMobile": "https://m.place.naver.com/place/1680292085/home",
+        "kakaoSearch": "https://map.kakao.com/link/search/%EC%A4%91%EA%B5%AD%EB%AC%BC%EB%A7%8C%EB%91%90",
+        "kakaoDirections": "https://map.kakao.com/link/to/%EC%A4%91%EA%B5%AD%EB%AC%BC%EB%A7%8C%EB%91%90,37.4978858,126.7267014",
+        "naverDirections": "https://map.naver.com/p/directions/-/126.7267014,37.4978858,%EC%A4%91%EA%B5%AD%EB%AC%BC%EB%A7%8C%EB%91%90,1680292085,PLACE_POI/-/car",
+        "tmapUrl": "tmap://route?rGoName=%EC%A4%91%EA%B5%AD%EB%AC%BC%EB%A7%8C%EB%91%90&rGoX=126.7267014&rGoY=37.4978858"
+      },
+      "listId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
+      "listName": "수도권 맛집",
+      "mismatchDetails": [
+        "UNAVAILABLE"
+      ]
+    },
     {
       "id": "1742678924",
       "naverSid": "11865000",
@@ -1833,7 +1905,7 @@
     {
       "id": "4649815146",
       "naverSid": "1008454078",
-      "name": "돈우리가든 과천점",
+      "name": "돈우리가든",
       "category": "음식점",
       "categoryGroup": "FOOD",
       "sido": "경기",
@@ -1854,10 +1926,10 @@
       "links": {
         "naverPlace": "https://map.naver.com/p/entry/place/1008454078",
         "naverMobile": "https://m.place.naver.com/place/1008454078/home",
-        "kakaoSearch": "https://map.kakao.com/link/search/%EB%8F%88%EC%9A%B0%EB%A6%AC%EA%B0%80%EB%93%A0%20%EA%B3%BC%EC%B2%9C%EC%A0%90",
-        "kakaoDirections": "https://map.kakao.com/link/to/%EB%8F%88%EC%9A%B0%EB%A6%AC%EA%B0%80%EB%93%A0%20%EA%B3%BC%EC%B2%9C%EC%A0%90,37.4109483,126.9908192",
-        "naverDirections": "https://map.naver.com/p/directions/-/126.9908192,37.4109483,%EB%8F%88%EC%9A%B0%EB%A6%AC%EA%B0%80%EB%93%A0%20%EA%B3%BC%EC%B2%9C%EC%A0%90,1008454078,PLACE_POI/-/car",
-        "tmapUrl": "tmap://route?rGoName=%EB%8F%88%EC%9A%B0%EB%A6%AC%EA%B0%80%EB%93%A0%20%EA%B3%BC%EC%B2%9C%EC%A0%90&rGoX=126.9908192&rGoY=37.4109483",
+        "kakaoSearch": "https://map.kakao.com/link/search/%EB%8F%88%EC%9A%B0%EB%A6%AC%EA%B0%80%EB%93%A0",
+        "kakaoDirections": "https://map.kakao.com/link/to/%EB%8F%88%EC%9A%B0%EB%A6%AC%EA%B0%80%EB%93%A0,37.4109483,126.9908192",
+        "naverDirections": "https://map.naver.com/p/directions/-/126.9908192,37.4109483,%EB%8F%88%EC%9A%B0%EB%A6%AC%EA%B0%80%EB%93%A0,1008454078,PLACE_POI/-/car",
+        "tmapUrl": "tmap://route?rGoName=%EB%8F%88%EC%9A%B0%EB%A6%AC%EA%B0%80%EB%93%A0&rGoX=126.9908192&rGoY=37.4109483",
         "kakaoPlaceUrl": "http://place.map.kakao.com/860188413"
       },
       "listId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
@@ -1944,7 +2016,7 @@
       "subCategory": "음식점 > 카페",
       "phone": "0507-1352-2965",
       "mismatchDetails": [
-        "AVAILABLE"
+        "GEOMETRY"
       ],
       "curation": {
         "tags": [
@@ -5206,43 +5278,6 @@
       ]
     },
     {
-      "id": "2002966954",
-      "naverSid": "1644597776",
-      "name": "처인성토속음식",
-      "category": "음식점",
-      "categoryGroup": "FOOD",
-      "sido": "경기",
-      "sigungu": "용인시",
-      "address": "경기 용인시 처인구 처인성로827번길 116-3",
-      "lat": 37.1685952,
-      "lng": 127.169334,
-      "available": true,
-      "registeredAt": 1724304500000,
-      "updatedAt": 1776176355000,
-      "cidPath": [
-        "220036",
-        "220037",
-        "220053"
-      ],
-      "rcode": "0246125931",
-      "links": {
-        "naverPlace": "https://map.naver.com/p/entry/place/1644597776",
-        "naverMobile": "https://m.place.naver.com/place/1644597776/home",
-        "kakaoSearch": "https://map.kakao.com/link/search/%EC%B2%98%EC%9D%B8%EC%84%B1%ED%86%A0%EC%86%8D%EC%9D%8C%EC%8B%9D",
-        "kakaoDirections": "https://map.kakao.com/link/to/%EC%B2%98%EC%9D%B8%EC%84%B1%ED%86%A0%EC%86%8D%EC%9D%8C%EC%8B%9D,37.1685952,127.169334",
-        "naverDirections": "https://map.naver.com/p/directions/-/127.169334,37.1685952,%EC%B2%98%EC%9D%B8%EC%84%B1%ED%86%A0%EC%86%8D%EC%9D%8C%EC%8B%9D,1644597776,PLACE_POI/-/car",
-        "tmapUrl": "tmap://route?rGoName=%EC%B2%98%EC%9D%B8%EC%84%B1%ED%86%A0%EC%86%8D%EC%9D%8C%EC%8B%9D&rGoX=127.169334&rGoY=37.1685952",
-        "kakaoPlaceUrl": "http://place.map.kakao.com/1840435252"
-      },
-      "listId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
-      "listName": "수도권 맛집",
-      "subCategory": "음식점 > 한식",
-      "phone": "031-321-3813",
-      "mismatchDetails": [
-        "GEOMETRY"
-      ]
-    },
-    {
       "id": "2190074163",
       "naverSid": "1290873759",
       "name": "다원맛집",
@@ -7495,41 +7530,6 @@
       "phone": "032-883-8849",
       "mismatchDetails": [
         "AVAILABLE"
-      ]
-    },
-    {
-      "id": "2002942219",
-      "naverSid": "1680292085",
-      "name": "중국물만두",
-      "category": "음식점",
-      "categoryGroup": "FOOD",
-      "sido": "인천",
-      "sigungu": "부평구",
-      "address": "인천 부평구 주부토로32번길 27",
-      "lat": 37.4978858,
-      "lng": 126.7267014,
-      "available": false,
-      "registeredAt": 1724303983000,
-      "updatedAt": 1763765024000,
-      "cidPath": [
-        "220036",
-        "220039",
-        "220091",
-        "220861"
-      ],
-      "rcode": "11237101",
-      "links": {
-        "naverPlace": "https://map.naver.com/p/entry/place/1680292085",
-        "naverMobile": "https://m.place.naver.com/place/1680292085/home",
-        "kakaoSearch": "https://map.kakao.com/link/search/%EC%A4%91%EA%B5%AD%EB%AC%BC%EB%A7%8C%EB%91%90",
-        "kakaoDirections": "https://map.kakao.com/link/to/%EC%A4%91%EA%B5%AD%EB%AC%BC%EB%A7%8C%EB%91%90,37.4978858,126.7267014",
-        "naverDirections": "https://map.naver.com/p/directions/-/126.7267014,37.4978858,%EC%A4%91%EA%B5%AD%EB%AC%BC%EB%A7%8C%EB%91%90,1680292085,PLACE_POI/-/car",
-        "tmapUrl": "tmap://route?rGoName=%EC%A4%91%EA%B5%AD%EB%AC%BC%EB%A7%8C%EB%91%90&rGoX=126.7267014&rGoY=37.4978858"
-      },
-      "listId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
-      "listName": "수도권 맛집",
-      "mismatchDetails": [
-        "UNAVAILABLE"
       ]
     },
     {
