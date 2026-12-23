@@ -3,22 +3,235 @@
     "folderName": "수도권 맛집",
     "author": "luvofy",
     "shareId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
-    "syncedAt": "2026-12-22T02:32:14.417Z",
-    "totalCount": 434,
+    "syncedAt": "2026-12-23T00:59:34.785Z",
+    "totalCount": 439,
     "categoryGroupCounts": {
       "FOOD": 265,
-      "CAFE": 134,
+      "CAFE": 139,
       "TRAVEL": 23,
       "OTHER": 12
     },
     "sidoCounts": {
-      "경기": 349,
+      "경기": 354,
       "인천": 83,
       "강원": 1,
       "서울": 1
     }
   },
   "places": [
+    {
+      "id": "5072250351",
+      "naverSid": "2022864655",
+      "name": "퍼스트커피랩행궁",
+      "category": "카페",
+      "categoryGroup": "CAFE",
+      "sido": "경기",
+      "sigungu": "수원시",
+      "address": "경기 수원시 팔달구 정조로 853 1, 2층",
+      "lat": 37.284138,
+      "lng": 127.0158663,
+      "available": true,
+      "registeredAt": 1797974996000,
+      "updatedAt": 1797974996000,
+      "cidPath": [
+        "220036",
+        "220052",
+        "220563"
+      ],
+      "rcode": "02115130",
+      "links": {
+        "naverPlace": "https://map.naver.com/p/entry/place/2022864655",
+        "naverMobile": "https://m.place.naver.com/place/2022864655/home",
+        "kakaoSearch": "https://map.kakao.com/link/search/%ED%8D%BC%EC%8A%A4%ED%8A%B8%EC%BB%A4%ED%94%BC%EB%9E%A9%ED%96%89%EA%B6%81",
+        "kakaoDirections": "https://map.kakao.com/link/to/%ED%8D%BC%EC%8A%A4%ED%8A%B8%EC%BB%A4%ED%94%BC%EB%9E%A9%ED%96%89%EA%B6%81,37.284138,127.0158663",
+        "naverDirections": "https://map.naver.com/p/directions/-/127.0158663,37.284138,%ED%8D%BC%EC%8A%A4%ED%8A%B8%EC%BB%A4%ED%94%BC%EB%9E%A9%ED%96%89%EA%B6%81,2022864655,PLACE_POI/-/car",
+        "tmapUrl": "tmap://route?rGoName=%ED%8D%BC%EC%8A%A4%ED%8A%B8%EC%BB%A4%ED%94%BC%EB%9E%A9%ED%96%89%EA%B6%81&rGoX=127.0158663&rGoY=37.284138",
+        "kakaoPlaceUrl": "http://place.map.kakao.com/999228649"
+      },
+      "listId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
+      "listName": "수도권 맛집",
+      "mismatchDetails": [
+        "AVAILABLE"
+      ],
+      "curation": {
+        "tags": [
+          "#베이커리·카페"
+        ]
+      },
+      "subCategory": "커피전문점 > 퍼스트커피랩",
+      "phone": "010-9981-2590"
+    },
+    {
+      "id": "5072249567",
+      "naverSid": "1918312232",
+      "name": "로열로스터리 경기광주점",
+      "category": "카페",
+      "categoryGroup": "CAFE",
+      "sido": "경기",
+      "sigungu": "광주시",
+      "address": "경기 광주시 초월읍 경충대로 1205 로열로스터리",
+      "lat": 37.3826151,
+      "lng": 127.2907414,
+      "available": true,
+      "registeredAt": 1797974921000,
+      "updatedAt": 1797974922000,
+      "cidPath": [
+        "220036",
+        "220052",
+        "220563"
+      ],
+      "rcode": "0261025321",
+      "links": {
+        "naverPlace": "https://map.naver.com/p/entry/place/1918312232",
+        "naverMobile": "https://m.place.naver.com/place/1918312232/home",
+        "kakaoSearch": "https://map.kakao.com/link/search/%EB%A1%9C%EC%97%B4%EB%A1%9C%EC%8A%A4%ED%84%B0%EB%A6%AC%20%EA%B2%BD%EA%B8%B0%EA%B4%91%EC%A3%BC%EC%A0%90",
+        "kakaoDirections": "https://map.kakao.com/link/to/%EB%A1%9C%EC%97%B4%EB%A1%9C%EC%8A%A4%ED%84%B0%EB%A6%AC%20%EA%B2%BD%EA%B8%B0%EA%B4%91%EC%A3%BC%EC%A0%90,37.3826151,127.2907414",
+        "naverDirections": "https://map.naver.com/p/directions/-/127.2907414,37.3826151,%EB%A1%9C%EC%97%B4%EB%A1%9C%EC%8A%A4%ED%84%B0%EB%A6%AC%20%EA%B2%BD%EA%B8%B0%EA%B4%91%EC%A3%BC%EC%A0%90,1918312232,PLACE_POI/-/car",
+        "tmapUrl": "tmap://route?rGoName=%EB%A1%9C%EC%97%B4%EB%A1%9C%EC%8A%A4%ED%84%B0%EB%A6%AC%20%EA%B2%BD%EA%B8%B0%EA%B4%91%EC%A3%BC%EC%A0%90&rGoX=127.2907414&rGoY=37.3826151",
+        "kakaoPlaceUrl": "http://place.map.kakao.com/80752052"
+      },
+      "listId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
+      "listName": "수도권 맛집",
+      "mismatchDetails": [
+        "AVAILABLE"
+      ],
+      "curation": {
+        "tags": [
+          "#북한강·숲",
+          "#베이커리·카페"
+        ]
+      },
+      "subCategory": "음식점 > 카페"
+    },
+    {
+      "id": "5072249267",
+      "naverSid": "2050077548",
+      "name": "언캐니",
+      "category": "카페",
+      "categoryGroup": "CAFE",
+      "sido": "경기",
+      "sigungu": "김포시",
+      "address": "경기 김포시 대곶면 대명항로 726-23 카페 언캐니",
+      "lat": 37.6370241,
+      "lng": 126.5456679,
+      "available": true,
+      "registeredAt": 1797974893000,
+      "updatedAt": 1797974893000,
+      "cidPath": [
+        "220036",
+        "220052",
+        "1006039",
+        "1006040"
+      ],
+      "rcode": "0257034023",
+      "links": {
+        "naverPlace": "https://map.naver.com/p/entry/place/2050077548",
+        "naverMobile": "https://m.place.naver.com/place/2050077548/home",
+        "kakaoSearch": "https://map.kakao.com/link/search/%EC%96%B8%EC%BA%90%EB%8B%88",
+        "kakaoDirections": "https://map.kakao.com/link/to/%EC%96%B8%EC%BA%90%EB%8B%88,37.6370241,126.5456679",
+        "naverDirections": "https://map.naver.com/p/directions/-/126.5456679,37.6370241,%EC%96%B8%EC%BA%90%EB%8B%88,2050077548,PLACE_POI/-/car",
+        "tmapUrl": "tmap://route?rGoName=%EC%96%B8%EC%BA%90%EB%8B%88&rGoX=126.5456679&rGoY=37.6370241",
+        "kakaoPlaceUrl": "http://place.map.kakao.com/731936638"
+      },
+      "listId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
+      "listName": "수도권 맛집",
+      "mismatchDetails": [
+        "AVAILABLE"
+      ],
+      "curation": {
+        "tags": [
+          "#베이커리·카페"
+        ]
+      },
+      "subCategory": "음식점 > 카페",
+      "phone": "010-7372-9274"
+    },
+    {
+      "id": "5072248777",
+      "naverSid": "1740838370",
+      "name": "투하츠 베이커리",
+      "category": "카페",
+      "categoryGroup": "CAFE",
+      "sido": "경기",
+      "sigungu": "의정부시",
+      "address": "경기 의정부시 호국로 1800",
+      "lat": 37.7661919,
+      "lng": 127.0962788,
+      "available": true,
+      "registeredAt": 1797974842000,
+      "updatedAt": 1797974843000,
+      "cidPath": [
+        "220036",
+        "220052",
+        "220564",
+        "221161"
+      ],
+      "rcode": "02150108",
+      "links": {
+        "naverPlace": "https://map.naver.com/p/entry/place/1740838370",
+        "naverMobile": "https://m.place.naver.com/place/1740838370/home",
+        "kakaoSearch": "https://map.kakao.com/link/search/%ED%88%AC%ED%95%98%EC%B8%A0%20%EB%B2%A0%EC%9D%B4%EC%BB%A4%EB%A6%AC",
+        "kakaoDirections": "https://map.kakao.com/link/to/%ED%88%AC%ED%95%98%EC%B8%A0%20%EB%B2%A0%EC%9D%B4%EC%BB%A4%EB%A6%AC,37.7661919,127.0962788",
+        "naverDirections": "https://map.naver.com/p/directions/-/127.0962788,37.7661919,%ED%88%AC%ED%95%98%EC%B8%A0%20%EB%B2%A0%EC%9D%B4%EC%BB%A4%EB%A6%AC,1740838370,PLACE_POI/-/car",
+        "tmapUrl": "tmap://route?rGoName=%ED%88%AC%ED%95%98%EC%B8%A0%20%EB%B2%A0%EC%9D%B4%EC%BB%A4%EB%A6%AC&rGoX=127.0962788&rGoY=37.7661919",
+        "kakaoPlaceUrl": "http://place.map.kakao.com/574653226"
+      },
+      "listId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
+      "listName": "수도권 맛집",
+      "mismatchDetails": [
+        "AVAILABLE"
+      ],
+      "curation": {
+        "tags": [
+          "#베이커리·카페"
+        ]
+      },
+      "subCategory": "간식 > 제과,베이커리"
+    },
+    {
+      "id": "5072248242",
+      "naverSid": "2029034567",
+      "name": "배다골베이커리포레",
+      "category": "카페",
+      "categoryGroup": "CAFE",
+      "sido": "경기",
+      "sigungu": "고양시",
+      "address": "경기 고양시 덕양구 충장로 614-11",
+      "lat": 37.6656829,
+      "lng": 126.8484415,
+      "available": true,
+      "registeredAt": 1797974786000,
+      "updatedAt": 1797974786000,
+      "cidPath": [
+        "220036",
+        "220052",
+        "220564",
+        "221161"
+      ],
+      "rcode": "02281106",
+      "links": {
+        "naverPlace": "https://map.naver.com/p/entry/place/2029034567",
+        "naverMobile": "https://m.place.naver.com/place/2029034567/home",
+        "kakaoSearch": "https://map.kakao.com/link/search/%EB%B0%B0%EB%8B%A4%EA%B3%A8%EB%B2%A0%EC%9D%B4%EC%BB%A4%EB%A6%AC%ED%8F%AC%EB%A0%88",
+        "kakaoDirections": "https://map.kakao.com/link/to/%EB%B0%B0%EB%8B%A4%EA%B3%A8%EB%B2%A0%EC%9D%B4%EC%BB%A4%EB%A6%AC%ED%8F%AC%EB%A0%88,37.6656829,126.8484415",
+        "naverDirections": "https://map.naver.com/p/directions/-/126.8484415,37.6656829,%EB%B0%B0%EB%8B%A4%EA%B3%A8%EB%B2%A0%EC%9D%B4%EC%BB%A4%EB%A6%AC%ED%8F%AC%EB%A0%88,2029034567,PLACE_POI/-/car",
+        "tmapUrl": "tmap://route?rGoName=%EB%B0%B0%EB%8B%A4%EA%B3%A8%EB%B2%A0%EC%9D%B4%EC%BB%A4%EB%A6%AC%ED%8F%AC%EB%A0%88&rGoX=126.8484415&rGoY=37.6656829",
+        "kakaoPlaceUrl": "http://place.map.kakao.com/85665859"
+      },
+      "listId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
+      "listName": "수도권 맛집",
+      "mismatchDetails": [
+        "AVAILABLE"
+      ],
+      "curation": {
+        "tags": [
+          "#파주·일산",
+          "#베이커리·카페"
+        ]
+      },
+      "subCategory": "간식 > 제과,베이커리",
+      "phone": "0507-1350-6330"
+    },
     {
       "id": "2002966954",
       "naverSid": "1644597776",
