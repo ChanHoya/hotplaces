@@ -3,7 +3,7 @@
     "folderName": "수도권 맛집",
     "author": "luvofy",
     "shareId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
-    "syncedAt": "2026-12-23T00:59:34.785Z",
+    "syncedAt": "2026-12-24T01:08:13.140Z",
     "totalCount": 439,
     "categoryGroupCounts": {
       "FOOD": 265,
@@ -50,6 +50,8 @@
       },
       "listId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
       "listName": "수도권 맛집",
+      "subCategory": "커피전문점 > 퍼스트커피랩",
+      "phone": "010-9981-2590",
       "mismatchDetails": [
         "AVAILABLE"
       ],
@@ -57,9 +59,7 @@
         "tags": [
           "#베이커리·카페"
         ]
-      },
-      "subCategory": "커피전문점 > 퍼스트커피랩",
-      "phone": "010-9981-2590"
+      }
     },
     {
       "id": "5072249567",
@@ -92,6 +92,7 @@
       },
       "listId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
       "listName": "수도권 맛집",
+      "subCategory": "음식점 > 카페",
       "mismatchDetails": [
         "AVAILABLE"
       ],
@@ -100,8 +101,7 @@
           "#북한강·숲",
           "#베이커리·카페"
         ]
-      },
-      "subCategory": "음식점 > 카페"
+      }
     },
     {
       "id": "5072249267",
@@ -135,6 +135,8 @@
       },
       "listId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
       "listName": "수도권 맛집",
+      "subCategory": "음식점 > 카페",
+      "phone": "010-7372-9274",
       "mismatchDetails": [
         "AVAILABLE"
       ],
@@ -142,9 +144,7 @@
         "tags": [
           "#베이커리·카페"
         ]
-      },
-      "subCategory": "음식점 > 카페",
-      "phone": "010-7372-9274"
+      }
     },
     {
       "id": "5072248777",
@@ -178,6 +178,7 @@
       },
       "listId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
       "listName": "수도권 맛집",
+      "subCategory": "간식 > 제과,베이커리",
       "mismatchDetails": [
         "AVAILABLE"
       ],
@@ -185,8 +186,7 @@
         "tags": [
           "#베이커리·카페"
         ]
-      },
-      "subCategory": "간식 > 제과,베이커리"
+      }
     },
     {
       "id": "5072248242",
@@ -220,6 +220,8 @@
       },
       "listId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
       "listName": "수도권 맛집",
+      "subCategory": "간식 > 제과,베이커리",
+      "phone": "0507-1350-6330",
       "mismatchDetails": [
         "AVAILABLE"
       ],
@@ -228,9 +230,7 @@
           "#파주·일산",
           "#베이커리·카페"
         ]
-      },
-      "subCategory": "간식 > 제과,베이커리",
-      "phone": "0507-1350-6330"
+      }
     },
     {
       "id": "2002966954",
