@@ -3,7 +3,7 @@
     "folderName": "수도권 맛집",
     "author": "luvofy",
     "shareId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
-    "syncedAt": "2026-12-28T00:33:32.847Z",
+    "syncedAt": "2026-12-29T03:28:07.421Z",
     "totalCount": 439,
     "categoryGroupCounts": {
       "FOOD": 265,
@@ -17197,7 +17197,7 @@
     {
       "id": "3327095998",
       "naverSid": "1782064961",
-      "name": "미트미 본점",
+      "name": "미트미",
       "category": "음식점",
       "categoryGroup": "FOOD",
       "sido": "경기",
@@ -17218,21 +17218,19 @@
       "links": {
         "naverPlace": "https://map.naver.com/p/entry/place/1782064961",
         "naverMobile": "https://m.place.naver.com/place/1782064961/home",
-        "kakaoSearch": "https://map.kakao.com/link/search/%EB%AF%B8%ED%8A%B8%EB%AF%B8%20%EB%B3%B8%EC%A0%90",
-        "kakaoDirections": "https://map.kakao.com/link/to/%EB%AF%B8%ED%8A%B8%EB%AF%B8%20%EB%B3%B8%EC%A0%90,37.6581991,127.1267876",
-        "naverDirections": "https://map.naver.com/p/directions/-/127.1267876,37.6581991,%EB%AF%B8%ED%8A%B8%EB%AF%B8%20%EB%B3%B8%EC%A0%90,1782064961,PLACE_POI/-/car",
-        "tmapUrl": "tmap://route?rGoName=%EB%AF%B8%ED%8A%B8%EB%AF%B8%20%EB%B3%B8%EC%A0%90&rGoX=127.1267876&rGoY=37.6581991"
+        "kakaoSearch": "https://map.kakao.com/link/search/%EB%AF%B8%ED%8A%B8%EB%AF%B8",
+        "kakaoDirections": "https://map.kakao.com/link/to/%EB%AF%B8%ED%8A%B8%EB%AF%B8,37.6581991,127.1267876",
+        "naverDirections": "https://map.naver.com/p/directions/-/127.1267876,37.6581991,%EB%AF%B8%ED%8A%B8%EB%AF%B8,1782064961,PLACE_POI/-/car",
+        "tmapUrl": "tmap://route?rGoName=%EB%AF%B8%ED%8A%B8%EB%AF%B8&rGoX=127.1267876&rGoY=37.6581991",
+        "kakaoPlaceUrl": "http://place.map.kakao.com/1744682653"
       },
       "listId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
       "listName": "수도권 맛집",
       "mismatchDetails": [
         "AVAILABLE"
       ],
-      "curation": {
-        "tags": [
-          "#본점"
-        ]
-      }
+      "subCategory": "한식 > 육류,고기",
+      "phone": "031-575-5792"
     },
     {
       "id": "981358542",
