@@ -3,7 +3,7 @@
     "folderName": "수도권 맛집",
     "author": "luvofy",
     "shareId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
-    "syncedAt": "2026-12-29T03:28:07.421Z",
+    "syncedAt": "2026-12-30T01:45:52.632Z",
     "totalCount": 439,
     "categoryGroupCounts": {
       "FOOD": 265,
@@ -17226,11 +17226,11 @@
       },
       "listId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
       "listName": "수도권 맛집",
+      "subCategory": "한식 > 육류,고기",
+      "phone": "031-575-5792",
       "mismatchDetails": [
         "AVAILABLE"
-      ],
-      "subCategory": "한식 > 육류,고기",
-      "phone": "031-575-5792"
+      ]
     },
     {
       "id": "981358542",
