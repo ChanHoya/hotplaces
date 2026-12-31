@@ -3,22 +3,664 @@
     "folderName": "수도권 맛집",
     "author": "luvofy",
     "shareId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
-    "syncedAt": "2026-12-30T01:45:52.632Z",
-    "totalCount": 439,
+    "syncedAt": "2026-12-31T01:29:19.433Z",
+    "totalCount": 452,
     "categoryGroupCounts": {
-      "FOOD": 265,
+      "FOOD": 277,
       "CAFE": 139,
       "TRAVEL": 23,
-      "OTHER": 12
+      "OTHER": 13
     },
     "sidoCounts": {
-      "경기": 354,
-      "인천": 83,
+      "경기": 368,
+      "인천": 82,
       "강원": 1,
       "서울": 1
     }
   },
   "places": [
+    {
+      "id": "4641652764",
+      "naverSid": "1218552424",
+      "name": "헤르츠",
+      "category": "카페",
+      "categoryGroup": "CAFE",
+      "sido": "경기",
+      "sigungu": "수원시",
+      "address": "경기 수원시 영통구 대학로 60 리치프라자 3관 1층 101호, 102호, 103호",
+      "lat": 37.301219,
+      "lng": 127.0453913,
+      "available": true,
+      "registeredAt": 1784501810000,
+      "updatedAt": 1798673023000,
+      "cidPath": [
+        "220036",
+        "220052",
+        "220587",
+        "221431"
+      ],
+      "rcode": "02117103",
+      "links": {
+        "naverPlace": "https://map.naver.com/p/entry/place/1218552424",
+        "naverMobile": "https://m.place.naver.com/place/1218552424/home",
+        "kakaoSearch": "https://map.kakao.com/link/search/%ED%97%A4%EB%A5%B4%EC%B8%A0",
+        "kakaoDirections": "https://map.kakao.com/link/to/%ED%97%A4%EB%A5%B4%EC%B8%A0,37.301219,127.0453913",
+        "naverDirections": "https://map.naver.com/p/directions/-/127.0453913,37.301219,%ED%97%A4%EB%A5%B4%EC%B8%A0,1218552424,PLACE_POI/-/car",
+        "tmapUrl": "tmap://route?rGoName=%ED%97%A4%EB%A5%B4%EC%B8%A0&rGoX=127.0453913&rGoY=37.301219",
+        "kakaoPlaceUrl": "http://place.map.kakao.com/179878230"
+      },
+      "listId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
+      "listName": "수도권 맛집",
+      "subCategory": "음식점 > 카페",
+      "phone": "0507-1352-2965",
+      "mismatchDetails": [
+        "AVAILABLE"
+      ],
+      "curation": {
+        "tags": [
+          "#베이커리·카페"
+        ]
+      }
+    },
+    {
+      "id": "5094639842",
+      "naverSid": "18081414",
+      "name": "남수원갈비",
+      "category": "음식점",
+      "categoryGroup": "FOOD",
+      "sido": "경기",
+      "sigungu": "수원시",
+      "address": "경기 수원시 권선구 권선로 631",
+      "lat": 37.261,
+      "lng": 127.02072,
+      "available": true,
+      "registeredAt": 1798672709000,
+      "updatedAt": 1798672710000,
+      "cidPath": [
+        "220036",
+        "220037",
+        "220075",
+        "220733"
+      ],
+      "rcode": "02113137",
+      "links": {
+        "naverPlace": "https://map.naver.com/p/entry/place/18081414",
+        "naverMobile": "https://m.place.naver.com/place/18081414/home",
+        "kakaoSearch": "https://map.kakao.com/link/search/%EB%82%A8%EC%88%98%EC%9B%90%EA%B0%88%EB%B9%84",
+        "kakaoDirections": "https://map.kakao.com/link/to/%EB%82%A8%EC%88%98%EC%9B%90%EA%B0%88%EB%B9%84,37.261,127.02072",
+        "naverDirections": "https://map.naver.com/p/directions/-/127.02072,37.261,%EB%82%A8%EC%88%98%EC%9B%90%EA%B0%88%EB%B9%84,18081414,PLACE_POI/-/car",
+        "tmapUrl": "tmap://route?rGoName=%EB%82%A8%EC%88%98%EC%9B%90%EA%B0%88%EB%B9%84&rGoX=127.02072&rGoY=37.261",
+        "kakaoPlaceUrl": "http://place.map.kakao.com/8876979"
+      },
+      "listId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
+      "listName": "수도권 맛집",
+      "mismatchDetails": [
+        "AVAILABLE"
+      ],
+      "subCategory": "육류,고기 > 갈비",
+      "phone": "031-237-5576"
+    },
+    {
+      "id": "5094639067",
+      "naverSid": "20601325",
+      "name": "두꺼비집 매산본점",
+      "category": "음식점",
+      "categoryGroup": "FOOD",
+      "sido": "경기",
+      "sigungu": "수원시",
+      "address": "경기 수원시 팔달구 향교로 100",
+      "lat": 37.27112,
+      "lng": 127.01137,
+      "available": true,
+      "registeredAt": 1798672676000,
+      "updatedAt": 1798672676000,
+      "cidPath": [
+        "220036",
+        "220037",
+        "220065",
+        "220660"
+      ],
+      "rcode": "02115136",
+      "links": {
+        "naverPlace": "https://map.naver.com/p/entry/place/20601325",
+        "naverMobile": "https://m.place.naver.com/place/20601325/home",
+        "kakaoSearch": "https://map.kakao.com/link/search/%EB%91%90%EA%BA%BC%EB%B9%84%EC%A7%91%20%EB%A7%A4%EC%82%B0%EB%B3%B8%EC%A0%90",
+        "kakaoDirections": "https://map.kakao.com/link/to/%EB%91%90%EA%BA%BC%EB%B9%84%EC%A7%91%20%EB%A7%A4%EC%82%B0%EB%B3%B8%EC%A0%90,37.27112,127.01137",
+        "naverDirections": "https://map.naver.com/p/directions/-/127.01137,37.27112,%EB%91%90%EA%BA%BC%EB%B9%84%EC%A7%91%20%EB%A7%A4%EC%82%B0%EB%B3%B8%EC%A0%90,20601325,PLACE_POI/-/car",
+        "tmapUrl": "tmap://route?rGoName=%EB%91%90%EA%BA%BC%EB%B9%84%EC%A7%91%20%EB%A7%A4%EC%82%B0%EB%B3%B8%EC%A0%90&rGoX=127.01137&rGoY=37.27112",
+        "kakaoPlaceUrl": "http://place.map.kakao.com/7845640"
+      },
+      "listId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
+      "listName": "수도권 맛집",
+      "mismatchDetails": [
+        "AVAILABLE"
+      ],
+      "curation": {
+        "tags": [
+          "#본점"
+        ]
+      },
+      "subCategory": "한식 > 찌개,전골",
+      "phone": "031-242-4267"
+    },
+    {
+      "id": "5094637652",
+      "naverSid": "12032642",
+      "name": "깡우동 영통본점",
+      "category": "BAR",
+      "categoryGroup": "OTHER",
+      "sido": "경기",
+      "sigungu": "수원시",
+      "address": "경기 수원시 영통구 청명남로28번길 2",
+      "lat": 37.25197,
+      "lng": 127.07532,
+      "available": true,
+      "registeredAt": 1798672615000,
+      "updatedAt": 1798672615000,
+      "cidPath": [
+        "220036",
+        "220051",
+        "220559",
+        "1006308"
+      ],
+      "rcode": "02117105",
+      "links": {
+        "naverPlace": "https://map.naver.com/p/entry/place/12032642",
+        "naverMobile": "https://m.place.naver.com/place/12032642/home",
+        "kakaoSearch": "https://map.kakao.com/link/search/%EA%B9%A1%EC%9A%B0%EB%8F%99%20%EC%98%81%ED%86%B5%EB%B3%B8%EC%A0%90",
+        "kakaoDirections": "https://map.kakao.com/link/to/%EA%B9%A1%EC%9A%B0%EB%8F%99%20%EC%98%81%ED%86%B5%EB%B3%B8%EC%A0%90,37.25197,127.07532",
+        "naverDirections": "https://map.naver.com/p/directions/-/127.07532,37.25197,%EA%B9%A1%EC%9A%B0%EB%8F%99%20%EC%98%81%ED%86%B5%EB%B3%B8%EC%A0%90,12032642,PLACE_POI/-/car",
+        "tmapUrl": "tmap://route?rGoName=%EA%B9%A1%EC%9A%B0%EB%8F%99%20%EC%98%81%ED%86%B5%EB%B3%B8%EC%A0%90&rGoX=127.07532&rGoY=37.25197"
+      },
+      "listId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
+      "listName": "수도권 맛집",
+      "mismatchDetails": [
+        "AVAILABLE"
+      ],
+      "curation": {
+        "tags": [
+          "#본점"
+        ]
+      }
+    },
+    {
+      "id": "5094637306",
+      "naverSid": "20601274",
+      "name": "석산정",
+      "category": "음식점",
+      "categoryGroup": "FOOD",
+      "sido": "경기",
+      "sigungu": "수원시",
+      "address": "경기 수원시 권선구 정조로388번길 7-7",
+      "lat": 37.24469,
+      "lng": 127.01497,
+      "available": true,
+      "registeredAt": 1798672600000,
+      "updatedAt": 1798672600000,
+      "cidPath": [
+        "220036",
+        "220037",
+        "220075",
+        "220733"
+      ],
+      "rcode": "02113126",
+      "links": {
+        "naverPlace": "https://map.naver.com/p/entry/place/20601274",
+        "naverMobile": "https://m.place.naver.com/place/20601274/home",
+        "kakaoSearch": "https://map.kakao.com/link/search/%EC%84%9D%EC%82%B0%EC%A0%95",
+        "kakaoDirections": "https://map.kakao.com/link/to/%EC%84%9D%EC%82%B0%EC%A0%95,37.24469,127.01497",
+        "naverDirections": "https://map.naver.com/p/directions/-/127.01497,37.24469,%EC%84%9D%EC%82%B0%EC%A0%95,20601274,PLACE_POI/-/car",
+        "tmapUrl": "tmap://route?rGoName=%EC%84%9D%EC%82%B0%EC%A0%95&rGoX=127.01497&rGoY=37.24469",
+        "kakaoPlaceUrl": "http://place.map.kakao.com/9108210"
+      },
+      "listId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
+      "listName": "수도권 맛집",
+      "mismatchDetails": [
+        "AVAILABLE"
+      ],
+      "subCategory": "한식 > 육류,고기",
+      "phone": "031-232-5589"
+    },
+    {
+      "id": "5094636895",
+      "naverSid": "1319529603",
+      "name": "푸릴리 평택점",
+      "category": "음식점",
+      "categoryGroup": "FOOD",
+      "sido": "경기",
+      "sigungu": "평택시",
+      "address": "경기 평택시 추담로 56-8",
+      "lat": 37.05776,
+      "lng": 127.07365,
+      "available": true,
+      "registeredAt": 1798672582000,
+      "updatedAt": 1798672583000,
+      "cidPath": [
+        "220036",
+        "220038",
+        "220082",
+        "1000918"
+      ],
+      "rcode": "02220109",
+      "links": {
+        "naverPlace": "https://map.naver.com/p/entry/place/1319529603",
+        "naverMobile": "https://m.place.naver.com/place/1319529603/home",
+        "kakaoSearch": "https://map.kakao.com/link/search/%ED%91%B8%EB%A6%B4%EB%A6%AC%20%ED%8F%89%ED%83%9D%EC%A0%90",
+        "kakaoDirections": "https://map.kakao.com/link/to/%ED%91%B8%EB%A6%B4%EB%A6%AC%20%ED%8F%89%ED%83%9D%EC%A0%90,37.05776,127.07365",
+        "naverDirections": "https://map.naver.com/p/directions/-/127.07365,37.05776,%ED%91%B8%EB%A6%B4%EB%A6%AC%20%ED%8F%89%ED%83%9D%EC%A0%90,1319529603,PLACE_POI/-/car",
+        "tmapUrl": "tmap://route?rGoName=%ED%91%B8%EB%A6%B4%EB%A6%AC%20%ED%8F%89%ED%83%9D%EC%A0%90&rGoX=127.07365&rGoY=37.05776",
+        "kakaoPlaceUrl": "http://place.map.kakao.com/270358460"
+      },
+      "listId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
+      "listName": "수도권 맛집",
+      "mismatchDetails": [
+        "AVAILABLE"
+      ],
+      "subCategory": "일식 > 돈까스,우동",
+      "phone": "031-611-5533"
+    },
+    {
+      "id": "5094635780",
+      "naverSid": "34744866",
+      "name": "이서방왕족발보쌈 수원본점",
+      "category": "음식점",
+      "categoryGroup": "FOOD",
+      "sido": "경기",
+      "sigungu": "수원시",
+      "address": "경기 수원시 권선구 세권로 134",
+      "lat": 37.25685,
+      "lng": 127.01895,
+      "available": true,
+      "registeredAt": 1798672535000,
+      "updatedAt": 1798672536000,
+      "cidPath": [
+        "220036",
+        "220037",
+        "220075",
+        "220766",
+        "221504"
+      ],
+      "rcode": "02113126",
+      "links": {
+        "naverPlace": "https://map.naver.com/p/entry/place/34744866",
+        "naverMobile": "https://m.place.naver.com/place/34744866/home",
+        "kakaoSearch": "https://map.kakao.com/link/search/%EC%9D%B4%EC%84%9C%EB%B0%A9%EC%99%95%EC%A1%B1%EB%B0%9C%EB%B3%B4%EC%8C%88%20%EC%88%98%EC%9B%90%EB%B3%B8%EC%A0%90",
+        "kakaoDirections": "https://map.kakao.com/link/to/%EC%9D%B4%EC%84%9C%EB%B0%A9%EC%99%95%EC%A1%B1%EB%B0%9C%EB%B3%B4%EC%8C%88%20%EC%88%98%EC%9B%90%EB%B3%B8%EC%A0%90,37.25685,127.01895",
+        "naverDirections": "https://map.naver.com/p/directions/-/127.01895,37.25685,%EC%9D%B4%EC%84%9C%EB%B0%A9%EC%99%95%EC%A1%B1%EB%B0%9C%EB%B3%B4%EC%8C%88%20%EC%88%98%EC%9B%90%EB%B3%B8%EC%A0%90,34744866,PLACE_POI/-/car",
+        "tmapUrl": "tmap://route?rGoName=%EC%9D%B4%EC%84%9C%EB%B0%A9%EC%99%95%EC%A1%B1%EB%B0%9C%EB%B3%B4%EC%8C%88%20%EC%88%98%EC%9B%90%EB%B3%B8%EC%A0%90&rGoX=127.01895&rGoY=37.25685",
+        "kakaoPlaceUrl": "http://place.map.kakao.com/8555582"
+      },
+      "listId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
+      "listName": "수도권 맛집",
+      "mismatchDetails": [
+        "AVAILABLE"
+      ],
+      "curation": {
+        "tags": [
+          "#본점"
+        ]
+      },
+      "subCategory": "육류,고기 > 족발,보쌈",
+      "phone": "031-233-5515"
+    },
+    {
+      "id": "5094634813",
+      "naverSid": "37926756",
+      "name": "이나경송탄부대찌개",
+      "category": "음식점",
+      "categoryGroup": "FOOD",
+      "sido": "경기",
+      "sigungu": "수원시",
+      "address": "경기 수원시 팔달구 효원로307번길 47",
+      "lat": 37.26297,
+      "lng": 127.03596,
+      "available": true,
+      "registeredAt": 1798672494000,
+      "updatedAt": 1798672494000,
+      "cidPath": [
+        "220036",
+        "220037",
+        "220065",
+        "220660"
+      ],
+      "rcode": "02115141",
+      "links": {
+        "naverPlace": "https://map.naver.com/p/entry/place/37926756",
+        "naverMobile": "https://m.place.naver.com/place/37926756/home",
+        "kakaoSearch": "https://map.kakao.com/link/search/%EC%9D%B4%EB%82%98%EA%B2%BD%EC%86%A1%ED%83%84%EB%B6%80%EB%8C%80%EC%B0%8C%EA%B0%9C",
+        "kakaoDirections": "https://map.kakao.com/link/to/%EC%9D%B4%EB%82%98%EA%B2%BD%EC%86%A1%ED%83%84%EB%B6%80%EB%8C%80%EC%B0%8C%EA%B0%9C,37.26297,127.03596",
+        "naverDirections": "https://map.naver.com/p/directions/-/127.03596,37.26297,%EC%9D%B4%EB%82%98%EA%B2%BD%EC%86%A1%ED%83%84%EB%B6%80%EB%8C%80%EC%B0%8C%EA%B0%9C,37926756,PLACE_POI/-/car",
+        "tmapUrl": "tmap://route?rGoName=%EC%9D%B4%EB%82%98%EA%B2%BD%EC%86%A1%ED%83%84%EB%B6%80%EB%8C%80%EC%B0%8C%EA%B0%9C&rGoX=127.03596&rGoY=37.26297",
+        "kakaoPlaceUrl": "http://place.map.kakao.com/971272997"
+      },
+      "listId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
+      "listName": "수도권 맛집",
+      "mismatchDetails": [
+        "AVAILABLE"
+      ],
+      "subCategory": "한식 > 찌개,전골",
+      "phone": "031-223-7893"
+    },
+    {
+      "id": "5094634365",
+      "naverSid": "38692927",
+      "name": "연밀",
+      "category": "음식점",
+      "categoryGroup": "FOOD",
+      "sido": "경기",
+      "sigungu": "수원시",
+      "address": "경기 수원시 팔달구 창룡대로8번길 10",
+      "lat": 37.28135,
+      "lng": 127.01744,
+      "available": true,
+      "registeredAt": 1798672474000,
+      "updatedAt": 1798672474000,
+      "cidPath": [
+        "220036",
+        "220039",
+        "220091",
+        "220861"
+      ],
+      "rcode": "02115120",
+      "links": {
+        "naverPlace": "https://map.naver.com/p/entry/place/38692927",
+        "naverMobile": "https://m.place.naver.com/place/38692927/home",
+        "kakaoSearch": "https://map.kakao.com/link/search/%EC%97%B0%EB%B0%80",
+        "kakaoDirections": "https://map.kakao.com/link/to/%EC%97%B0%EB%B0%80,37.28135,127.01744",
+        "naverDirections": "https://map.naver.com/p/directions/-/127.01744,37.28135,%EC%97%B0%EB%B0%80,38692927,PLACE_POI/-/car",
+        "tmapUrl": "tmap://route?rGoName=%EC%97%B0%EB%B0%80&rGoX=127.01744&rGoY=37.28135",
+        "kakaoPlaceUrl": "http://place.map.kakao.com/1673108386"
+      },
+      "listId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
+      "listName": "수도권 맛집",
+      "mismatchDetails": [
+        "AVAILABLE"
+      ],
+      "subCategory": "중식 > 중국요리",
+      "phone": "031-242-4990"
+    },
+    {
+      "id": "5094633788",
+      "naverSid": "1263178566",
+      "name": "다선칼국수 본점",
+      "category": "음식점",
+      "categoryGroup": "FOOD",
+      "sido": "경기",
+      "sigungu": "수원시",
+      "address": "경기 수원시 팔달구 향교로 48",
+      "lat": 37.26916,
+      "lng": 127.00603,
+      "available": true,
+      "registeredAt": 1798672449000,
+      "updatedAt": 1798672449000,
+      "cidPath": [
+        "220036",
+        "220037",
+        "220073",
+        "220712"
+      ],
+      "rcode": "02115135",
+      "links": {
+        "naverPlace": "https://map.naver.com/p/entry/place/1263178566",
+        "naverMobile": "https://m.place.naver.com/place/1263178566/home",
+        "kakaoSearch": "https://map.kakao.com/link/search/%EB%8B%A4%EC%84%A0%EC%B9%BC%EA%B5%AD%EC%88%98%20%EB%B3%B8%EC%A0%90",
+        "kakaoDirections": "https://map.kakao.com/link/to/%EB%8B%A4%EC%84%A0%EC%B9%BC%EA%B5%AD%EC%88%98%20%EB%B3%B8%EC%A0%90,37.26916,127.00603",
+        "naverDirections": "https://map.naver.com/p/directions/-/127.00603,37.26916,%EB%8B%A4%EC%84%A0%EC%B9%BC%EA%B5%AD%EC%88%98%20%EB%B3%B8%EC%A0%90,1263178566,PLACE_POI/-/car",
+        "tmapUrl": "tmap://route?rGoName=%EB%8B%A4%EC%84%A0%EC%B9%BC%EA%B5%AD%EC%88%98%20%EB%B3%B8%EC%A0%90&rGoX=127.00603&rGoY=37.26916",
+        "kakaoPlaceUrl": "http://place.map.kakao.com/319148235"
+      },
+      "listId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
+      "listName": "수도권 맛집",
+      "mismatchDetails": [
+        "AVAILABLE"
+      ],
+      "curation": {
+        "tags": [
+          "#본점"
+        ]
+      },
+      "subCategory": "국수 > 칼국수",
+      "phone": "031-253-7788"
+    },
+    {
+      "id": "5094632611",
+      "naverSid": "17976484",
+      "name": "명성돼지갈비",
+      "category": "음식점",
+      "categoryGroup": "FOOD",
+      "sido": "경기",
+      "sigungu": "수원시",
+      "address": "경기 수원시 장안구 팔달로271번길 16-16",
+      "lat": 37.28986,
+      "lng": 127.01489,
+      "available": true,
+      "registeredAt": 1798672396000,
+      "updatedAt": 1798672397000,
+      "cidPath": [
+        "220036",
+        "220037",
+        "220075",
+        "220733"
+      ],
+      "rcode": "02111134",
+      "links": {
+        "naverPlace": "https://map.naver.com/p/entry/place/17976484",
+        "naverMobile": "https://m.place.naver.com/place/17976484/home",
+        "kakaoSearch": "https://map.kakao.com/link/search/%EB%AA%85%EC%84%B1%EB%8F%BC%EC%A7%80%EA%B0%88%EB%B9%84",
+        "kakaoDirections": "https://map.kakao.com/link/to/%EB%AA%85%EC%84%B1%EB%8F%BC%EC%A7%80%EA%B0%88%EB%B9%84,37.28986,127.01489",
+        "naverDirections": "https://map.naver.com/p/directions/-/127.01489,37.28986,%EB%AA%85%EC%84%B1%EB%8F%BC%EC%A7%80%EA%B0%88%EB%B9%84,17976484,PLACE_POI/-/car",
+        "tmapUrl": "tmap://route?rGoName=%EB%AA%85%EC%84%B1%EB%8F%BC%EC%A7%80%EA%B0%88%EB%B9%84&rGoX=127.01489&rGoY=37.28986",
+        "kakaoPlaceUrl": "http://place.map.kakao.com/10337111"
+      },
+      "listId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
+      "listName": "수도권 맛집",
+      "mismatchDetails": [
+        "AVAILABLE"
+      ],
+      "subCategory": "육류,고기 > 갈비",
+      "phone": "031-242-2122"
+    },
+    {
+      "id": "5094632021",
+      "naverSid": "32308222",
+      "name": "길림성",
+      "category": "음식점",
+      "categoryGroup": "FOOD",
+      "sido": "경기",
+      "sigungu": "수원시",
+      "address": "경기 수원시 장안구 송원로 2",
+      "lat": 37.29607,
+      "lng": 127.00485,
+      "available": true,
+      "registeredAt": 1798672372000,
+      "updatedAt": 1798672373000,
+      "cidPath": [
+        "220036",
+        "220039",
+        "220091",
+        "220861"
+      ],
+      "rcode": "02111135",
+      "links": {
+        "naverPlace": "https://map.naver.com/p/entry/place/32308222",
+        "naverMobile": "https://m.place.naver.com/place/32308222/home",
+        "kakaoSearch": "https://map.kakao.com/link/search/%EA%B8%B8%EB%A6%BC%EC%84%B1",
+        "kakaoDirections": "https://map.kakao.com/link/to/%EA%B8%B8%EB%A6%BC%EC%84%B1,37.29607,127.00485",
+        "naverDirections": "https://map.naver.com/p/directions/-/127.00485,37.29607,%EA%B8%B8%EB%A6%BC%EC%84%B1,32308222,PLACE_POI/-/car",
+        "tmapUrl": "tmap://route?rGoName=%EA%B8%B8%EB%A6%BC%EC%84%B1&rGoX=127.00485&rGoY=37.29607",
+        "kakaoPlaceUrl": "http://place.map.kakao.com/695978704"
+      },
+      "listId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
+      "listName": "수도권 맛집",
+      "mismatchDetails": [
+        "AVAILABLE"
+      ],
+      "subCategory": "교통시설 > 주차장"
+    },
+    {
+      "id": "5094631193",
+      "naverSid": "12796681",
+      "name": "낙지한마리수제비",
+      "category": "음식점",
+      "categoryGroup": "FOOD",
+      "sido": "경기",
+      "sigungu": "수원시",
+      "address": "경기 수원시 영통구 동수원로537번길 15-4",
+      "lat": 37.27418,
+      "lng": 127.04804,
+      "available": true,
+      "registeredAt": 1798672337000,
+      "updatedAt": 1798672337000,
+      "cidPath": [
+        "220036",
+        "220037",
+        "220076",
+        "220796",
+        "221653"
+      ],
+      "rcode": "02117102",
+      "links": {
+        "naverPlace": "https://map.naver.com/p/entry/place/12796681",
+        "naverMobile": "https://m.place.naver.com/place/12796681/home",
+        "kakaoSearch": "https://map.kakao.com/link/search/%EB%82%99%EC%A7%80%ED%95%9C%EB%A7%88%EB%A6%AC%EC%88%98%EC%A0%9C%EB%B9%84",
+        "kakaoDirections": "https://map.kakao.com/link/to/%EB%82%99%EC%A7%80%ED%95%9C%EB%A7%88%EB%A6%AC%EC%88%98%EC%A0%9C%EB%B9%84,37.27418,127.04804",
+        "naverDirections": "https://map.naver.com/p/directions/-/127.04804,37.27418,%EB%82%99%EC%A7%80%ED%95%9C%EB%A7%88%EB%A6%AC%EC%88%98%EC%A0%9C%EB%B9%84,12796681,PLACE_POI/-/car",
+        "tmapUrl": "tmap://route?rGoName=%EB%82%99%EC%A7%80%ED%95%9C%EB%A7%88%EB%A6%AC%EC%88%98%EC%A0%9C%EB%B9%84&rGoX=127.04804&rGoY=37.27418",
+        "kakaoPlaceUrl": "http://place.map.kakao.com/8826654"
+      },
+      "listId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
+      "listName": "수도권 맛집",
+      "mismatchDetails": [
+        "AVAILABLE"
+      ],
+      "subCategory": "한식 > 수제비",
+      "phone": "031-215-8605"
+    },
+    {
+      "id": "5094630578",
+      "naverSid": "18244364",
+      "name": "신라갈비 수원본점",
+      "category": "음식점",
+      "categoryGroup": "FOOD",
+      "sido": "경기",
+      "sigungu": "수원시",
+      "address": "경기 수원시 영통구 동수원로 538",
+      "lat": 37.27369,
+      "lng": 127.04906,
+      "available": true,
+      "registeredAt": 1798672311000,
+      "updatedAt": 1798672311000,
+      "cidPath": [
+        "220036",
+        "220037",
+        "220075",
+        "220764",
+        "221440"
+      ],
+      "rcode": "02117102",
+      "links": {
+        "naverPlace": "https://map.naver.com/p/entry/place/18244364",
+        "naverMobile": "https://m.place.naver.com/place/18244364/home",
+        "kakaoSearch": "https://map.kakao.com/link/search/%EC%8B%A0%EB%9D%BC%EA%B0%88%EB%B9%84%20%EC%88%98%EC%9B%90%EB%B3%B8%EC%A0%90",
+        "kakaoDirections": "https://map.kakao.com/link/to/%EC%8B%A0%EB%9D%BC%EA%B0%88%EB%B9%84%20%EC%88%98%EC%9B%90%EB%B3%B8%EC%A0%90,37.27369,127.04906",
+        "naverDirections": "https://map.naver.com/p/directions/-/127.04906,37.27369,%EC%8B%A0%EB%9D%BC%EA%B0%88%EB%B9%84%20%EC%88%98%EC%9B%90%EB%B3%B8%EC%A0%90,18244364,PLACE_POI/-/car",
+        "tmapUrl": "tmap://route?rGoName=%EC%8B%A0%EB%9D%BC%EA%B0%88%EB%B9%84%20%EC%88%98%EC%9B%90%EB%B3%B8%EC%A0%90&rGoX=127.04906&rGoY=37.27369",
+        "kakaoPlaceUrl": "http://place.map.kakao.com/7975283"
+      },
+      "listId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
+      "listName": "수도권 맛집",
+      "mismatchDetails": [
+        "AVAILABLE"
+      ],
+      "curation": {
+        "tags": [
+          "#본점"
+        ]
+      },
+      "subCategory": "육류,고기 > 갈비",
+      "phone": "031-212-2354"
+    },
+    {
+      "id": "5094629842",
+      "naverSid": "37126523",
+      "name": "보영만두 북문본점",
+      "category": "음식점",
+      "categoryGroup": "FOOD",
+      "sido": "경기",
+      "sigungu": "수원시",
+      "address": "경기 수원시 장안구 팔달로 271",
+      "lat": 37.28954,
+      "lng": 127.01441,
+      "available": true,
+      "registeredAt": 1798672281000,
+      "updatedAt": 1798672281000,
+      "cidPath": [
+        "220036",
+        "220048",
+        "1000080"
+      ],
+      "rcode": "02111134",
+      "links": {
+        "naverPlace": "https://map.naver.com/p/entry/place/37126523",
+        "naverMobile": "https://m.place.naver.com/place/37126523/home",
+        "kakaoSearch": "https://map.kakao.com/link/search/%EB%B3%B4%EC%98%81%EB%A7%8C%EB%91%90%20%EB%B6%81%EB%AC%B8%EB%B3%B8%EC%A0%90",
+        "kakaoDirections": "https://map.kakao.com/link/to/%EB%B3%B4%EC%98%81%EB%A7%8C%EB%91%90%20%EB%B6%81%EB%AC%B8%EB%B3%B8%EC%A0%90,37.28954,127.01441",
+        "naverDirections": "https://map.naver.com/p/directions/-/127.01441,37.28954,%EB%B3%B4%EC%98%81%EB%A7%8C%EB%91%90%20%EB%B6%81%EB%AC%B8%EB%B3%B8%EC%A0%90,37126523,PLACE_POI/-/car",
+        "tmapUrl": "tmap://route?rGoName=%EB%B3%B4%EC%98%81%EB%A7%8C%EB%91%90%20%EB%B6%81%EB%AC%B8%EB%B3%B8%EC%A0%90&rGoX=127.01441&rGoY=37.28954",
+        "kakaoPlaceUrl": "http://place.map.kakao.com/27135707"
+      },
+      "listId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
+      "listName": "수도권 맛집",
+      "mismatchDetails": [
+        "AVAILABLE"
+      ],
+      "curation": {
+        "tags": [
+          "#본점"
+        ]
+      },
+      "subCategory": "음식점 > 분식",
+      "phone": "031-255-1085"
+    },
+    {
+      "id": "5094629218",
+      "naverSid": "36952796",
+      "name": "소문난대구왕뽈찜",
+      "category": "음식점",
+      "categoryGroup": "FOOD",
+      "sido": "경기",
+      "sigungu": "수원시",
+      "address": "경기 수원시 장안구 만석로 161",
+      "lat": 37.30186,
+      "lng": 126.99779,
+      "available": true,
+      "registeredAt": 1798672254000,
+      "updatedAt": 1798672254000,
+      "cidPath": [
+        "220036",
+        "220037",
+        "220076",
+        "220793",
+        "221633"
+      ],
+      "rcode": "02111135",
+      "links": {
+        "naverPlace": "https://map.naver.com/p/entry/place/36952796",
+        "naverMobile": "https://m.place.naver.com/place/36952796/home",
+        "kakaoSearch": "https://map.kakao.com/link/search/%EC%86%8C%EB%AC%B8%EB%82%9C%EB%8C%80%EA%B5%AC%EC%99%95%EB%BD%88%EC%B0%9C",
+        "kakaoDirections": "https://map.kakao.com/link/to/%EC%86%8C%EB%AC%B8%EB%82%9C%EB%8C%80%EA%B5%AC%EC%99%95%EB%BD%88%EC%B0%9C,37.30186,126.99779",
+        "naverDirections": "https://map.naver.com/p/directions/-/126.99779,37.30186,%EC%86%8C%EB%AC%B8%EB%82%9C%EB%8C%80%EA%B5%AC%EC%99%95%EB%BD%88%EC%B0%9C,36952796,PLACE_POI/-/car",
+        "tmapUrl": "tmap://route?rGoName=%EC%86%8C%EB%AC%B8%EB%82%9C%EB%8C%80%EA%B5%AC%EC%99%95%EB%BD%88%EC%B0%9C&rGoX=126.99779&rGoY=37.30186",
+        "kakaoPlaceUrl": "http://place.map.kakao.com/10211791"
+      },
+      "listId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
+      "listName": "수도권 맛집",
+      "mismatchDetails": [
+        "AVAILABLE"
+      ],
+      "subCategory": "해물,생선 > 매운탕,해물탕",
+      "phone": "031-241-7050"
+    },
     {
       "id": "5072250351",
       "naverSid": "2022864655",
@@ -267,41 +909,6 @@
       "phone": "031-321-3813",
       "mismatchDetails": [
         "AVAILABLE"
-      ]
-    },
-    {
-      "id": "2002942219",
-      "naverSid": "1680292085",
-      "name": "중국물만두",
-      "category": "음식점",
-      "categoryGroup": "FOOD",
-      "sido": "인천",
-      "sigungu": "부평구",
-      "address": "인천 부평구 주부토로32번길 27",
-      "lat": 37.4978858,
-      "lng": 126.7267014,
-      "available": false,
-      "registeredAt": 1724303983000,
-      "updatedAt": 1797109653000,
-      "cidPath": [
-        "220036",
-        "220039",
-        "220091",
-        "220861"
-      ],
-      "rcode": "11237101",
-      "links": {
-        "naverPlace": "https://map.naver.com/p/entry/place/1680292085",
-        "naverMobile": "https://m.place.naver.com/place/1680292085/home",
-        "kakaoSearch": "https://map.kakao.com/link/search/%EC%A4%91%EA%B5%AD%EB%AC%BC%EB%A7%8C%EB%91%90",
-        "kakaoDirections": "https://map.kakao.com/link/to/%EC%A4%91%EA%B5%AD%EB%AC%BC%EB%A7%8C%EB%91%90,37.4978858,126.7267014",
-        "naverDirections": "https://map.naver.com/p/directions/-/126.7267014,37.4978858,%EC%A4%91%EA%B5%AD%EB%AC%BC%EB%A7%8C%EB%91%90,1680292085,PLACE_POI/-/car",
-        "tmapUrl": "tmap://route?rGoName=%EC%A4%91%EA%B5%AD%EB%AC%BC%EB%A7%8C%EB%91%90&rGoX=126.7267014&rGoY=37.4978858"
-      },
-      "listId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
-      "listName": "수도권 맛집",
-      "mismatchDetails": [
-        "UNAVAILABLE"
       ]
     },
     {
@@ -2191,49 +2798,6 @@
         "tags": [
           "#북한강·숲",
           "#본점"
-        ]
-      }
-    },
-    {
-      "id": "4641652764",
-      "naverSid": "1218552424",
-      "name": "헤르츠",
-      "category": "카페",
-      "categoryGroup": "CAFE",
-      "sido": "경기",
-      "sigungu": "수원시",
-      "address": "경기 수원시 영통구 대학로 60 리치프라자 3관 1층 101호, 102호, 103호",
-      "lat": 37.3008051,
-      "lng": 127.0461361,
-      "available": true,
-      "registeredAt": 1784501810000,
-      "updatedAt": 1784501810000,
-      "cidPath": [
-        "220036",
-        "220052",
-        "220587",
-        "221431"
-      ],
-      "rcode": "02117103",
-      "links": {
-        "naverPlace": "https://map.naver.com/p/entry/place/1218552424",
-        "naverMobile": "https://m.place.naver.com/place/1218552424/home",
-        "kakaoSearch": "https://map.kakao.com/link/search/%ED%97%A4%EB%A5%B4%EC%B8%A0",
-        "kakaoDirections": "https://map.kakao.com/link/to/%ED%97%A4%EB%A5%B4%EC%B8%A0,37.3008051,127.0461361",
-        "naverDirections": "https://map.naver.com/p/directions/-/127.0461361,37.3008051,%ED%97%A4%EB%A5%B4%EC%B8%A0,1218552424,PLACE_POI/-/car",
-        "tmapUrl": "tmap://route?rGoName=%ED%97%A4%EB%A5%B4%EC%B8%A0&rGoX=127.0461361&rGoY=37.3008051",
-        "kakaoPlaceUrl": "http://place.map.kakao.com/179878230"
-      },
-      "listId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
-      "listName": "수도권 맛집",
-      "subCategory": "음식점 > 카페",
-      "phone": "0507-1352-2965",
-      "mismatchDetails": [
-        "GEOMETRY"
-      ],
-      "curation": {
-        "tags": [
-          "#베이커리·카페"
         ]
       }
     },
@@ -10786,45 +11350,6 @@
       "mismatchDetails": [
         "AVAILABLE"
       ]
-    },
-    {
-      "id": "3824145057",
-      "naverSid": "1345206611",
-      "name": "아는낙곱새 본점",
-      "category": "음식점",
-      "categoryGroup": "FOOD",
-      "sido": "경기",
-      "sigungu": "동두천시",
-      "address": "경기 동두천시 평화로2313번길 17-8",
-      "lat": 37.8939624,
-      "lng": 127.0562857,
-      "available": false,
-      "registeredAt": 1759474768000,
-      "updatedAt": 1759474768000,
-      "cidPath": [
-        "220036",
-        "220037",
-        "220053"
-      ],
-      "rcode": "02250102",
-      "links": {
-        "naverPlace": "https://map.naver.com/p/entry/place/1345206611",
-        "naverMobile": "https://m.place.naver.com/place/1345206611/home",
-        "kakaoSearch": "https://map.kakao.com/link/search/%EC%95%84%EB%8A%94%EB%82%99%EA%B3%B1%EC%83%88%20%EB%B3%B8%EC%A0%90",
-        "kakaoDirections": "https://map.kakao.com/link/to/%EC%95%84%EB%8A%94%EB%82%99%EA%B3%B1%EC%83%88%20%EB%B3%B8%EC%A0%90,37.8939624,127.0562857",
-        "naverDirections": "https://map.naver.com/p/directions/-/127.0562857,37.8939624,%EC%95%84%EB%8A%94%EB%82%99%EA%B3%B1%EC%83%88%20%EB%B3%B8%EC%A0%90,1345206611,PLACE_POI/-/car",
-        "tmapUrl": "tmap://route?rGoName=%EC%95%84%EB%8A%94%EB%82%99%EA%B3%B1%EC%83%88%20%EB%B3%B8%EC%A0%90&rGoX=127.0562857&rGoY=37.8939624"
-      },
-      "listId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
-      "listName": "수도권 맛집",
-      "mismatchDetails": [
-        "UNAVAILABLE"
-      ],
-      "curation": {
-        "tags": [
-          "#본점"
-        ]
-      }
     },
     {
       "id": "3824143849",
