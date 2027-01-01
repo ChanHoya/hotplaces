@@ -3,7 +3,7 @@
     "folderName": "수도권 맛집",
     "author": "luvofy",
     "shareId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
-    "syncedAt": "2026-12-31T01:29:19.433Z",
+    "syncedAt": "2027-01-01T01:46:47.315Z",
     "totalCount": 452,
     "categoryGroupCounts": {
       "FOOD": 277,
@@ -94,11 +94,11 @@
       },
       "listId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
       "listName": "수도권 맛집",
+      "subCategory": "육류,고기 > 갈비",
+      "phone": "031-237-5576",
       "mismatchDetails": [
         "AVAILABLE"
-      ],
-      "subCategory": "육류,고기 > 갈비",
-      "phone": "031-237-5576"
+      ]
     },
     {
       "id": "5094639067",
@@ -132,6 +132,8 @@
       },
       "listId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
       "listName": "수도권 맛집",
+      "subCategory": "한식 > 찌개,전골",
+      "phone": "031-242-4267",
       "mismatchDetails": [
         "AVAILABLE"
       ],
@@ -139,9 +141,7 @@
         "tags": [
           "#본점"
         ]
-      },
-      "subCategory": "한식 > 찌개,전골",
-      "phone": "031-242-4267"
+      }
     },
     {
       "id": "5094637652",
@@ -215,11 +215,11 @@
       },
       "listId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
       "listName": "수도권 맛집",
+      "subCategory": "한식 > 육류,고기",
+      "phone": "031-232-5589",
       "mismatchDetails": [
         "AVAILABLE"
-      ],
-      "subCategory": "한식 > 육류,고기",
-      "phone": "031-232-5589"
+      ]
     },
     {
       "id": "5094636895",
@@ -253,11 +253,11 @@
       },
       "listId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
       "listName": "수도권 맛집",
+      "subCategory": "일식 > 돈까스,우동",
+      "phone": "031-611-5533",
       "mismatchDetails": [
         "AVAILABLE"
-      ],
-      "subCategory": "일식 > 돈까스,우동",
-      "phone": "031-611-5533"
+      ]
     },
     {
       "id": "5094635780",
@@ -292,6 +292,8 @@
       },
       "listId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
       "listName": "수도권 맛집",
+      "subCategory": "육류,고기 > 족발,보쌈",
+      "phone": "031-233-5515",
       "mismatchDetails": [
         "AVAILABLE"
       ],
@@ -299,9 +301,7 @@
         "tags": [
           "#본점"
         ]
-      },
-      "subCategory": "육류,고기 > 족발,보쌈",
-      "phone": "031-233-5515"
+      }
     },
     {
       "id": "5094634813",
@@ -335,11 +335,11 @@
       },
       "listId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
       "listName": "수도권 맛집",
+      "subCategory": "한식 > 찌개,전골",
+      "phone": "031-223-7893",
       "mismatchDetails": [
         "AVAILABLE"
-      ],
-      "subCategory": "한식 > 찌개,전골",
-      "phone": "031-223-7893"
+      ]
     },
     {
       "id": "5094634365",
@@ -373,11 +373,11 @@
       },
       "listId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
       "listName": "수도권 맛집",
+      "subCategory": "중식 > 중국요리",
+      "phone": "031-242-4990",
       "mismatchDetails": [
         "AVAILABLE"
-      ],
-      "subCategory": "중식 > 중국요리",
-      "phone": "031-242-4990"
+      ]
     },
     {
       "id": "5094633788",
@@ -411,6 +411,8 @@
       },
       "listId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
       "listName": "수도권 맛집",
+      "subCategory": "국수 > 칼국수",
+      "phone": "031-253-7788",
       "mismatchDetails": [
         "AVAILABLE"
       ],
@@ -418,9 +420,7 @@
         "tags": [
           "#본점"
         ]
-      },
-      "subCategory": "국수 > 칼국수",
-      "phone": "031-253-7788"
+      }
     },
     {
       "id": "5094632611",
@@ -454,11 +454,11 @@
       },
       "listId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
       "listName": "수도권 맛집",
+      "subCategory": "육류,고기 > 갈비",
+      "phone": "031-242-2122",
       "mismatchDetails": [
         "AVAILABLE"
-      ],
-      "subCategory": "육류,고기 > 갈비",
-      "phone": "031-242-2122"
+      ]
     },
     {
       "id": "5094632021",
@@ -492,10 +492,10 @@
       },
       "listId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
       "listName": "수도권 맛집",
+      "subCategory": "교통시설 > 주차장",
       "mismatchDetails": [
         "AVAILABLE"
-      ],
-      "subCategory": "교통시설 > 주차장"
+      ]
     },
     {
       "id": "5094631193",
@@ -530,11 +530,11 @@
       },
       "listId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
       "listName": "수도권 맛집",
+      "subCategory": "한식 > 수제비",
+      "phone": "031-215-8605",
       "mismatchDetails": [
         "AVAILABLE"
-      ],
-      "subCategory": "한식 > 수제비",
-      "phone": "031-215-8605"
+      ]
     },
     {
       "id": "5094630578",
@@ -569,6 +569,8 @@
       },
       "listId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
       "listName": "수도권 맛집",
+      "subCategory": "육류,고기 > 갈비",
+      "phone": "031-212-2354",
       "mismatchDetails": [
         "AVAILABLE"
       ],
@@ -576,9 +578,7 @@
         "tags": [
           "#본점"
         ]
-      },
-      "subCategory": "육류,고기 > 갈비",
-      "phone": "031-212-2354"
+      }
     },
     {
       "id": "5094629842",
@@ -611,6 +611,8 @@
       },
       "listId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
       "listName": "수도권 맛집",
+      "subCategory": "음식점 > 분식",
+      "phone": "031-255-1085",
       "mismatchDetails": [
         "AVAILABLE"
       ],
@@ -618,9 +620,7 @@
         "tags": [
           "#본점"
         ]
-      },
-      "subCategory": "음식점 > 분식",
-      "phone": "031-255-1085"
+      }
     },
     {
       "id": "5094629218",
@@ -655,11 +655,11 @@
       },
       "listId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
       "listName": "수도권 맛집",
+      "subCategory": "해물,생선 > 매운탕,해물탕",
+      "phone": "031-241-7050",
       "mismatchDetails": [
         "AVAILABLE"
-      ],
-      "subCategory": "해물,생선 > 매운탕,해물탕",
-      "phone": "031-241-7050"
+      ]
     },
     {
       "id": "5072250351",
@@ -2194,14 +2194,15 @@
         "kakaoDirections": "https://map.kakao.com/link/to/%EB%AC%98%ED%96%A5%EB%A7%8C%EB%91%90,37.563997,127.1147751",
         "naverDirections": "https://map.naver.com/p/directions/-/127.1147751,37.563997,%EB%AC%98%ED%96%A5%EB%A7%8C%EB%91%90,11667161,PLACE_POI/-/car",
         "tmapUrl": "tmap://route?rGoName=%EB%AC%98%ED%96%A5%EB%A7%8C%EB%91%90&rGoX=127.1147751&rGoY=37.563997",
-        "kakaoPlaceUrl": "http://place.map.kakao.com/200216265"
+        "kakaoPlaceUrl": "http://place.map.kakao.com/7878450"
       },
       "listId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
       "listName": "수도권 맛집",
-      "subCategory": "음식점",
+      "subCategory": "음식점 > 한식",
       "mismatchDetails": [
         "AVAILABLE"
-      ]
+      ],
+      "phone": "02-444-3515"
     },
     {
       "id": "4769328499",
