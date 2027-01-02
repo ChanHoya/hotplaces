@@ -3,22 +3,321 @@
     "folderName": "수도권 맛집",
     "author": "luvofy",
     "shareId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
-    "syncedAt": "2027-01-01T01:46:47.315Z",
-    "totalCount": 452,
+    "syncedAt": "2027-01-02T01:48:54.289Z",
+    "totalCount": 459,
     "categoryGroupCounts": {
       "FOOD": 277,
-      "CAFE": 139,
+      "CAFE": 145,
       "TRAVEL": 23,
-      "OTHER": 13
+      "OTHER": 14
     },
     "sidoCounts": {
-      "경기": 368,
-      "인천": 82,
+      "인천": 83,
+      "경기": 374,
       "강원": 1,
       "서울": 1
     }
   },
   "places": [
+    {
+      "id": "5097795065",
+      "naverSid": "16372103",
+      "name": "낙조대",
+      "category": "카페",
+      "categoryGroup": "CAFE",
+      "sido": "인천",
+      "sigungu": "영종구",
+      "address": "인천 영종구 을왕로 80",
+      "lat": 37.4494798,
+      "lng": 126.3693586,
+      "available": true,
+      "registeredAt": 1798777942000,
+      "updatedAt": 1798777942000,
+      "cidPath": [
+        "220036",
+        "220052",
+        "220576",
+        "221212"
+      ],
+      "rcode": "11155105",
+      "links": {
+        "naverPlace": "https://map.naver.com/p/entry/place/16372103",
+        "naverMobile": "https://m.place.naver.com/place/16372103/home",
+        "kakaoSearch": "https://map.kakao.com/link/search/%EB%82%99%EC%A1%B0%EB%8C%80",
+        "kakaoDirections": "https://map.kakao.com/link/to/%EB%82%99%EC%A1%B0%EB%8C%80,37.4494798,126.3693586",
+        "naverDirections": "https://map.naver.com/p/directions/-/126.3693586,37.4494798,%EB%82%99%EC%A1%B0%EB%8C%80,16372103,PLACE_POI/-/car",
+        "tmapUrl": "tmap://route?rGoName=%EB%82%99%EC%A1%B0%EB%8C%80&rGoX=126.3693586&rGoY=37.4494798",
+        "kakaoPlaceUrl": "http://place.map.kakao.com/27189345"
+      },
+      "listId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
+      "listName": "수도권 맛집",
+      "mismatchDetails": [
+        "AVAILABLE"
+      ],
+      "curation": {
+        "tags": [
+          "#바다·섬",
+          "#베이커리·카페"
+        ]
+      },
+      "subCategory": "음식점 > 카페",
+      "phone": "032-751-3331"
+    },
+    {
+      "id": "5097794032",
+      "naverSid": "2052345314",
+      "name": "메이르",
+      "category": "카페",
+      "categoryGroup": "CAFE",
+      "sido": "경기",
+      "sigungu": "남양주시",
+      "address": "경기 남양주시 화도읍 북한강로 1205 메이르",
+      "lat": 37.621328,
+      "lng": 127.3456386,
+      "available": true,
+      "registeredAt": 1798777918000,
+      "updatedAt": 1798777918000,
+      "cidPath": [
+        "220036",
+        "220052",
+        "220563"
+      ],
+      "rcode": "0236025625",
+      "links": {
+        "naverPlace": "https://map.naver.com/p/entry/place/2052345314",
+        "naverMobile": "https://m.place.naver.com/place/2052345314/home",
+        "kakaoSearch": "https://map.kakao.com/link/search/%EB%A9%94%EC%9D%B4%EB%A5%B4",
+        "kakaoDirections": "https://map.kakao.com/link/to/%EB%A9%94%EC%9D%B4%EB%A5%B4,37.621328,127.3456386",
+        "naverDirections": "https://map.naver.com/p/directions/-/127.3456386,37.621328,%EB%A9%94%EC%9D%B4%EB%A5%B4,2052345314,PLACE_POI/-/car",
+        "tmapUrl": "tmap://route?rGoName=%EB%A9%94%EC%9D%B4%EB%A5%B4&rGoX=127.3456386&rGoY=37.621328",
+        "kakaoPlaceUrl": "http://place.map.kakao.com/826410723"
+      },
+      "listId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
+      "listName": "수도권 맛집",
+      "mismatchDetails": [
+        "AVAILABLE"
+      ],
+      "curation": {
+        "tags": [
+          "#북한강·숲",
+          "#베이커리·카페"
+        ]
+      },
+      "subCategory": "음식점 > 카페",
+      "phone": "031-559-1205"
+    },
+    {
+      "id": "5097793279",
+      "naverSid": "1265953409",
+      "name": "케이즈카페",
+      "category": "카페",
+      "categoryGroup": "CAFE",
+      "sido": "경기",
+      "sigungu": "포천시",
+      "address": "경기 포천시 일동면 운악청계로1480번길 49 1층 101호",
+      "lat": 37.9403293,
+      "lng": 127.3410046,
+      "available": true,
+      "registeredAt": 1798777901000,
+      "updatedAt": 1798777901000,
+      "cidPath": [
+        "220036",
+        "220052",
+        "220563"
+      ],
+      "rcode": "0265037023",
+      "links": {
+        "naverPlace": "https://map.naver.com/p/entry/place/1265953409",
+        "naverMobile": "https://m.place.naver.com/place/1265953409/home",
+        "kakaoSearch": "https://map.kakao.com/link/search/%EC%BC%80%EC%9D%B4%EC%A6%88%EC%B9%B4%ED%8E%98",
+        "kakaoDirections": "https://map.kakao.com/link/to/%EC%BC%80%EC%9D%B4%EC%A6%88%EC%B9%B4%ED%8E%98,37.9403293,127.3410046",
+        "naverDirections": "https://map.naver.com/p/directions/-/127.3410046,37.9403293,%EC%BC%80%EC%9D%B4%EC%A6%88%EC%B9%B4%ED%8E%98,1265953409,PLACE_POI/-/car",
+        "tmapUrl": "tmap://route?rGoName=%EC%BC%80%EC%9D%B4%EC%A6%88%EC%B9%B4%ED%8E%98&rGoX=127.3410046&rGoY=37.9403293",
+        "kakaoPlaceUrl": "http://place.map.kakao.com/580860913"
+      },
+      "listId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
+      "listName": "수도권 맛집",
+      "mismatchDetails": [
+        "AVAILABLE"
+      ],
+      "curation": {
+        "tags": [
+          "#북한강·숲",
+          "#베이커리·카페"
+        ]
+      },
+      "subCategory": "음식점 > 카페"
+    },
+    {
+      "id": "5097791966",
+      "naverSid": "2087262093",
+      "name": "스퀘어가든",
+      "category": "카페",
+      "categoryGroup": "CAFE",
+      "sido": "경기",
+      "sigungu": "남양주시",
+      "address": "경기 남양주시 조안면 북한강로 866 1층",
+      "lat": 37.5932309,
+      "lng": 127.3383847,
+      "available": true,
+      "registeredAt": 1798777871000,
+      "updatedAt": 1798777871000,
+      "cidPath": [
+        "220036",
+        "220052",
+        "220563"
+      ],
+      "rcode": "0236036025",
+      "links": {
+        "naverPlace": "https://map.naver.com/p/entry/place/2087262093",
+        "naverMobile": "https://m.place.naver.com/place/2087262093/home",
+        "kakaoSearch": "https://map.kakao.com/link/search/%EC%8A%A4%ED%80%98%EC%96%B4%EA%B0%80%EB%93%A0",
+        "kakaoDirections": "https://map.kakao.com/link/to/%EC%8A%A4%ED%80%98%EC%96%B4%EA%B0%80%EB%93%A0,37.5932309,127.3383847",
+        "naverDirections": "https://map.naver.com/p/directions/-/127.3383847,37.5932309,%EC%8A%A4%ED%80%98%EC%96%B4%EA%B0%80%EB%93%A0,2087262093,PLACE_POI/-/car",
+        "tmapUrl": "tmap://route?rGoName=%EC%8A%A4%ED%80%98%EC%96%B4%EA%B0%80%EB%93%A0&rGoX=127.3383847&rGoY=37.5932309",
+        "kakaoPlaceUrl": "http://place.map.kakao.com/1458492767"
+      },
+      "listId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
+      "listName": "수도권 맛집",
+      "mismatchDetails": [
+        "AVAILABLE"
+      ],
+      "curation": {
+        "tags": [
+          "#북한강·숲",
+          "#베이커리·카페"
+        ]
+      },
+      "subCategory": "음식점 > 카페",
+      "phone": "031-576-0866"
+    },
+    {
+      "id": "5097790930",
+      "naverSid": "1775811562",
+      "name": "오롯이,꽃",
+      "category": "카페",
+      "categoryGroup": "CAFE",
+      "sido": "경기",
+      "sigungu": "가평군",
+      "address": "경기 가평군 설악면 한서로124번길 16-14 1층",
+      "lat": 37.6710434,
+      "lng": 127.5036102,
+      "available": true,
+      "registeredAt": 1798777848000,
+      "updatedAt": 1798777849000,
+      "cidPath": [
+        "220036",
+        "220052",
+        "220563"
+      ],
+      "rcode": "0282031028",
+      "links": {
+        "naverPlace": "https://map.naver.com/p/entry/place/1775811562",
+        "naverMobile": "https://m.place.naver.com/place/1775811562/home",
+        "kakaoSearch": "https://map.kakao.com/link/search/%EC%98%A4%EB%A1%AF%EC%9D%B4%2C%EA%BD%83",
+        "kakaoDirections": "https://map.kakao.com/link/to/%EC%98%A4%EB%A1%AF%EC%9D%B4%2C%EA%BD%83,37.6710434,127.5036102",
+        "naverDirections": "https://map.naver.com/p/directions/-/127.5036102,37.6710434,%EC%98%A4%EB%A1%AF%EC%9D%B4%2C%EA%BD%83,1775811562,PLACE_POI/-/car",
+        "tmapUrl": "tmap://route?rGoName=%EC%98%A4%EB%A1%AF%EC%9D%B4%2C%EA%BD%83&rGoX=127.5036102&rGoY=37.6710434",
+        "kakaoPlaceUrl": "http://place.map.kakao.com/1562377192"
+      },
+      "listId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
+      "listName": "수도권 맛집",
+      "mismatchDetails": [
+        "AVAILABLE"
+      ],
+      "curation": {
+        "tags": [
+          "#북한강·숲",
+          "#베이커리·카페"
+        ]
+      },
+      "subCategory": "음식점 > 카페",
+      "phone": "031-584-8960"
+    },
+    {
+      "id": "5097790158",
+      "naverSid": "1048977605",
+      "name": "골든트리 가평",
+      "category": "카페",
+      "categoryGroup": "CAFE",
+      "sido": "경기",
+      "sigungu": "가평군",
+      "address": "경기 가평군 가평읍 북한강변로 326-124",
+      "lat": 37.7551409,
+      "lng": 127.5390494,
+      "available": true,
+      "registeredAt": 1798777829000,
+      "updatedAt": 1798777829000,
+      "cidPath": [
+        "220036",
+        "220052",
+        "220563"
+      ],
+      "rcode": "0282025034",
+      "links": {
+        "naverPlace": "https://map.naver.com/p/entry/place/1048977605",
+        "naverMobile": "https://m.place.naver.com/place/1048977605/home",
+        "kakaoSearch": "https://map.kakao.com/link/search/%EA%B3%A8%EB%93%A0%ED%8A%B8%EB%A6%AC%20%EA%B0%80%ED%8F%89",
+        "kakaoDirections": "https://map.kakao.com/link/to/%EA%B3%A8%EB%93%A0%ED%8A%B8%EB%A6%AC%20%EA%B0%80%ED%8F%89,37.7551409,127.5390494",
+        "naverDirections": "https://map.naver.com/p/directions/-/127.5390494,37.7551409,%EA%B3%A8%EB%93%A0%ED%8A%B8%EB%A6%AC%20%EA%B0%80%ED%8F%89,1048977605,PLACE_POI/-/car",
+        "tmapUrl": "tmap://route?rGoName=%EA%B3%A8%EB%93%A0%ED%8A%B8%EB%A6%AC%20%EA%B0%80%ED%8F%89&rGoX=127.5390494&rGoY=37.7551409",
+        "kakaoPlaceUrl": "http://place.map.kakao.com/1226283549"
+      },
+      "listId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
+      "listName": "수도권 맛집",
+      "mismatchDetails": [
+        "AVAILABLE"
+      ],
+      "curation": {
+        "tags": [
+          "#북한강·숲",
+          "#베이커리·카페"
+        ]
+      },
+      "subCategory": "음식점 > 카페"
+    },
+    {
+      "id": "5097787961",
+      "naverSid": "2073583121",
+      "name": "더마구",
+      "category": "생활/문화",
+      "categoryGroup": "OTHER",
+      "sido": "경기",
+      "sigungu": "양평군",
+      "address": "경기 양평군 서종면 사랑제길 11-107 더마구",
+      "lat": 37.5959988,
+      "lng": 127.3583388,
+      "available": true,
+      "registeredAt": 1798777780000,
+      "updatedAt": 1798777781000,
+      "cidPath": [
+        "221845",
+        "221846",
+        "226414"
+      ],
+      "rcode": "0283035021",
+      "links": {
+        "naverPlace": "https://map.naver.com/p/entry/place/2073583121",
+        "naverMobile": "https://m.place.naver.com/place/2073583121/home",
+        "kakaoSearch": "https://map.kakao.com/link/search/%EB%8D%94%EB%A7%88%EA%B5%AC",
+        "kakaoDirections": "https://map.kakao.com/link/to/%EB%8D%94%EB%A7%88%EA%B5%AC,37.5959988,127.3583388",
+        "naverDirections": "https://map.naver.com/p/directions/-/127.3583388,37.5959988,%EB%8D%94%EB%A7%88%EA%B5%AC,2073583121,PLACE_POI/-/car",
+        "tmapUrl": "tmap://route?rGoName=%EB%8D%94%EB%A7%88%EA%B5%AC&rGoX=127.3583388&rGoY=37.5959988",
+        "kakaoPlaceUrl": "http://place.map.kakao.com/119541048"
+      },
+      "listId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
+      "listName": "수도권 맛집",
+      "mismatchDetails": [
+        "AVAILABLE"
+      ],
+      "curation": {
+        "tags": [
+          "#북한강·숲"
+        ]
+      },
+      "subCategory": "문화,예술 > 문화시설",
+      "phone": "0503-7153-2453"
+    },
     {
       "id": "4641652764",
       "naverSid": "1218552424",
@@ -2199,10 +2498,10 @@
       "listId": "7dd3ac3f3d284d7cb2557aa3615bdde7",
       "listName": "수도권 맛집",
       "subCategory": "음식점 > 한식",
+      "phone": "02-444-3515",
       "mismatchDetails": [
         "AVAILABLE"
-      ],
-      "phone": "02-444-3515"
+      ]
     },
     {
       "id": "4769328499",
